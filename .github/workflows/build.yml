@@ -1,5 +1,5 @@
-# Build the unified Rock / Stone Android Mesa library package.
-name: Android Mesa library package
+# Build and package the shared Rock / Stone Mesa graphics drivers.
+name: Build Mesa Patch Package
 
 on:
   push:
@@ -22,7 +22,7 @@ on:
         type: string
 
 concurrency:
-  group: mesa-rock-stone-${{ github.workflow }}-${{ github.ref }}
+  group: mesa-patch-package-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -264,7 +264,7 @@ jobs:
       - name: Upload Mesa patch package
         uses: actions/upload-artifact@v4
         with:
-          name: mesa-patch
+          name: mesa-patch-package
           path: out/artifacts/mesa-patch.zip
           if-no-files-found: error
           retention-days: 7
