@@ -19,7 +19,7 @@ Mesa source + Android headers + shared Rock/Stone vendor inputs
                    mesa-patch.zip
 ```
 
-The package contains EGL, OpenGL ES, Gallium Panfrost, and PanVK libraries for both Android process ABIs, plus `system.prop`, `mesa-patch.json`, and `payload_manifest.json`.
+The package contains EGL, OpenGL ES, Gallium Panfrost, and PanVK libraries for both Android process ABIs, plus `system.prop`, `mesa-patch.json`, and `library-manifest.json`.
 
 ## Package layout
 
@@ -29,13 +29,13 @@ The package contains EGL, OpenGL ES, Gallium Panfrost, and PanVK libraries for b
 | `lib/hw/`, `lib64/hw/` | PanVK Vulkan HAL |
 | `system.prop` | Mesa EGL and PanVK graphics properties |
 | `mesa-patch.json` | Package identity, target, ABI, and provenance |
-| `payload_manifest.json` | Per-library SHA-256 and ELF metadata |
+| `library-manifest.json` | Per-library SHA-256 and ELF metadata |
 
 EGL/GLES libraries use an origin-relative RUNPATH to locate `libgallium_dri.so` in the same directory.
 
 ## Distribution
 
-The exact same `mesa-patch.zip` is uploaded as the `mesa-patch` Actions artifact and may be attached to a GitHub Release. The Actions download is an outer ZIP wrapper containing the package ZIP; the patcher unwraps and validates it.
+The exact same `mesa-patch.zip` is uploaded as the `mesa-patch-package` Actions artifact and may be attached to a GitHub Release. The Actions download is an outer ZIP wrapper containing the package ZIP; the patcher unwraps and validates it.
 
 ## Project boundaries
 
