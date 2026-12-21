@@ -274,8 +274,6 @@ jobs:
           retention-days: 90
 
       - name: Record successfully packaged Mesa source commit
-        env:
-          MESA_COMMIT: ${{ steps.build.outputs.mesa_commit }}
         run: |
           set -euo pipefail
           MESA_COMMIT="$(cat mesa-commit.txt)"
