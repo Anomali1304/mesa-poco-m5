@@ -280,7 +280,7 @@ jobs:
           git fetch origin main
           git switch --detach origin/main
           mkdir -p build-state
-          printf '%s\\n' "$MESA_COMMIT" > build-state/mesa-source-commit.txt
+          printf '%s\n' "$MESA_COMMIT" > build-state/mesa-source-commit.txt
           git add build-state/mesa-source-commit.txt
           if git diff --cached --quiet -- build-state/mesa-source-commit.txt; then
             echo "Mesa source commit marker is already current."
