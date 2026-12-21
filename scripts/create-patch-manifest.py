@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 root = pathlib.Path(sys.argv[1]).resolve()
+readelf = os.environ.get("READELF", "readelf")
 system_prop = root / "system.prop"
 if not system_prop.is_file():
     raise SystemExit("system.prop is missing from the package stage")
@@ -15,15 +16,15 @@ if not system_prop.is_file():
 files = []
 for path in sorted(p for p in root.rglob("*.so") if p.is_file()):
     rel = path.relative_to(root).as_posix()
-    header = subprocess.check_output(["readelf", "-h", str(path)], text=True)
-    dynamic = subprocess.check_output(["readelf", "-d", str(path)], text=True)
-    elf_class = re.search(r"Class:\s+(ELF\\d+)", header)
+    header = subprocess.check_output([readelf, "-h", str(path)], text=True)
+    dynamic = subprocess.check_output([readelf, "-d", str(path)], text=True)
+    elf_class = re.search(r"Class:\s+(ELF\d+)", header)
     machine = re.search(r"Machine:\s+(.+)", header)
-    soname = re.search(r"\\(SONAME\\).*?\\[([^]]+)\\]", dynamic)
+    soname = re.search(r"\(SONAME\).*?\[([^]]+)\]", dynamic)
     if not elf_class or not machine or not soname:
         raise SystemExit(f"ELF metadata is incomplete: {rel}")
-    needed = re.findall(r"\\(NEEDED\\).*?\\[([^]]+)\\]", dynamic)
-    runpath_match = re.search(r"\\((?:RUNPATH|RPATH)\\).*?\\[([^]]*)\\]", dynamic)
+    needed = re.findall(r"\(NEEDED\).*?\[([^]]+)\]", dynamic)
+    runpath_match = re.search(r"\((?:RUNPATH|RPATH)\).*?\[([^]]*)\]", dynamic)
     files.append({
         "source_path": rel,
         "size_bytes": path.stat().st_size,
@@ -61,7 +62,7 @@ if props != {"ro.hardware.egl": "mesa", "ro.hardware.vulkan": "panvk"}:
     raise SystemExit("system.prop must define only the approved Mesa EGL and PanVK properties")
 
 manifest = {"schema_version": 1, "files": files}
-(root / "payload_manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+(root / "payload_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 package = {
     "schema_version": 1,
     "package_id": "mesa-rock-stone-mt6789",
@@ -82,5 +83,5 @@ package = {
         "mesa_commit": os.environ.get("MESA_COMMIT", "unknown")
     }
 }
-(root / "mesa-patch.json").write_text(json.dumps(package, indent=2) + "\\n")
+(root / "mesa-patch.json").write_text(json.dumps(package, indent=2) + "\n")
 print(f"Generated package metadata for {len(files)} ELF libraries.")
