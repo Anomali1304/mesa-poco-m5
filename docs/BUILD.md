@@ -28,13 +28,13 @@ The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mes
 8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
 9. Add the approved `system.prop`, read the Mesa source version from `mesa/VERSION`, and generate `mesa-patch.json` with the package version, Mesa version, Mesa commit, and Panfrost/PanVK build identities. Generate `library-manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
 10. Upload `mesa-patch.zip` as the `mesa-patch-package` Actions artifact.
-11. Publish the canonical archive to the dedicated `mesa-payload` branch, replacing the previous package so the standalone patcher can fetch the latest build.
+11. Record the Mesa source commit used by the successful package build in `build-state/mesa-source-commit.txt`.
 
-No GitHub Release is created. The patcher accepts the canonical package directly, as well as an Actions artifact ZIP wrapper when one is supplied manually.
+No GitHub Release is created. The canonical package is retained as the `mesa-patch-package` Actions artifact for 90 days. The patcher accepts the artifact ZIP wrapper directly; it can also accept the canonical ZIP if distributed separately.
 
 ## Automatic source tracking
 
-The `Check Mesa Source Updates` workflow checks the upstream Mesa `main` commit every 12 hours. If it differs from the commit recorded in the published package and no build is already running, it dispatches the normal build workflow. This avoids rebuilding unchanged Mesa source while keeping the published package aligned with upstream changes.
+The `Check Mesa Source Updates` workflow checks the upstream Mesa `main` commit every 12 hours. If it differs from `build-state/mesa-source-commit.txt` and no build is already running, it dispatches the normal build workflow. This avoids rebuilding unchanged Mesa source while keeping the published package aligned with upstream changes.
 
 ## Build modes
 
