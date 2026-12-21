@@ -109,7 +109,7 @@ Package ID: `org.anomali.mesa.rock-stone.mt6789`. Package version follows `0.1.<
 
 No GitHub Release is created. The canonical archive is available as the `mesa-patch-package` GitHub Actions artifact for up to 90 days. The standalone patcher can import the downloaded artifact ZIP directly.
 
-## Automated source and payload handoff
+## Automatic Mesa source tracking
 
 The `Check Mesa Source Updates` workflow checks `Anomali1304/mesa-mobile` main every 12 hours. It compares the upstream commit with `build-state/mesa-source-commit.txt`, which the build workflow updates only after successfully creating and uploading a package. A changed source commit triggers the normal build if no build is already running. The patcher does not poll GitHub or synchronize files; users download the artifact and import it locally.
 
