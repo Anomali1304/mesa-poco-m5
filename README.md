@@ -25,7 +25,17 @@ The build produces the following Android graphics libraries for both 64-bit and 
 
 The EGL/GLES libraries use `RUNPATH=$ORIGIN` to locate the adjacent Gallium library.
 
-The output is packaged as `mesa-patch.zip` (package ID: `org.anomali.mesa.rock-stone.mt6789`, versioned `0.1.<build number>`). The package includes the ARM32/ARM64 libraries, `system.prop`, `mesa-patch.json`, and `library-manifest.json` with SHA-256 and ELF metadata. The same ZIP can be attached to a GitHub Release or downloaded as the `mesa-patch-package` Actions artifact. It is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
+The output is packaged as `mesa-patch.zip` (package ID: `org.anomali.mesa.rock-stone.mt6789`, package version `0.1.<build number>`). The package includes the ARM32/ARM64 libraries, `system.prop`, `mesa-patch.json`, and `library-manifest.json` with SHA-256 and ELF metadata. `mesa-patch.json` records the upstream Mesa version from the checked-out `mesa/VERSION` file, the exact Mesa Git commit, and the matching Panfrost/PanVK build identities. See [Versioning](#versioning) below. The same ZIP can be attached to a GitHub Release or downloaded as the `mesa-patch-package` Actions artifact. It is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
+
+## Versioning
+
+Three version identities are intentionally kept separate:
+
+- **Package version** (`0.1.<build number>`): identifies a generated `mesa-patch.zip` package. It is not the Mesa release version.
+- **Mesa version**: read directly from the `VERSION` file in the exact Mesa source checkout used for compilation. The full Git commit is recorded separately so development snapshots remain identifiable even when the version string is unchanged.
+- **Panfrost and PanVK build versions**: both are built from the same Mesa source tree and commit. Neither driver is assigned an invented independent semantic version; each driver entry records the Mesa version and commit that produced it.
+
+The package metadata therefore reports Panfrost and PanVK as Mesa-derived builds. Their runtime driver/library names do not imply separate upstream release cycles.
 
 ## Target platform
 
