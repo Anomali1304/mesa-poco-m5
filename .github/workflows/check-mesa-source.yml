@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Check whether the Mesa source commit changed
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           MESA_HEAD="$(git ls-remote https://github.com/Anomali1304/mesa-mobile.git refs/heads/main | awk '{print $1}')"
@@ -45,7 +45,7 @@ jobs:
           )"
 
           echo "Mesa main: $MESA_HEAD"
-          echo "Published payload Mesa commit: \${CURRENT_MESA_COMMIT:-none}"
+          echo "Published payload Mesa commit: ${CURRENT_MESA_COMMIT:-none}"
 
           RUNNING="$(gh run list --workflow build.yml --branch main --status in_progress --json databaseId --jq 'length')"
           if [[ "$RUNNING" != "0" ]]; then
