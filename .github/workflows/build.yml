@@ -255,12 +255,15 @@ jobs:
       - name: Package complete ARM32 and ARM64 libraries
         env:
           PACKAGE_ARM64_ONLY: "false"
-        run: bash scripts/package-artifact.sh
+          MESA_REF: ${{ inputs.mesa_ref || 'main' }}
+        run: |
+          export MESA_COMMIT="$(cat mesa-commit.txt)"
+          bash scripts/package-artifact.sh
 
-      - name: Upload Mesa ZIP
+      - name: Upload Mesa patch package
         uses: actions/upload-artifact@v4
         with:
-          name: mesa-rock-stone
-          path: out/artifacts/mesa-rock-stone.zip
+          name: mesa-patch
+          path: out/artifacts/mesa-patch.zip
           if-no-files-found: error
           retention-days: 7
