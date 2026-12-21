@@ -6,7 +6,7 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 
 | Input | Current selection |
 |---|---|
-| Mesa source | `Anomali1304/mesa-mobile`, `main` by default |
+| Mesa source | `riza220201/mesa-mobile`, `main` by default |
 | Shared Rock/Stone vendor tree | `proprietary_vendor_xiaomi_rock`, `lineage-23.2` |
 | LineageOS platform headers | `lineage-23.2` |
 | VNDK 31 / 34 | Android Git, `master` / `main` |
