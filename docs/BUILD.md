@@ -1,20 +1,20 @@
 # Build
 
-This page documents the workflow in [`.github/workflows/build.yml`](../.github/workflows/build.yml). GitHub Actions is the reference build environment.
+This page documents [`.github/workflows/build.yml`](../.github/workflows/build.yml). GitHub Actions is the reference build environment.
 
 ## Inputs
 
 | Input | Current selection |
 |---|---|
-| Mesa source | [`Anomali1304/mesa-mobile`](https://github.com/Anomali1304/mesa-mobile), `main` by default |
-| Shared Rock/Stone vendor tree | [`proprietary_vendor_xiaomi_rock`](https://github.com/Asmodeus7999/proprietary_vendor_xiaomi_rock), `lineage-23.2` |
+| Mesa source | `Anomali1304/mesa-mobile`, `main` by default |
+| Shared Rock/Stone vendor tree | `proprietary_vendor_xiaomi_rock`, `lineage-23.2` |
 | LineageOS platform headers | `lineage-23.2` |
 | VNDK 31 / 34 | Android Git, `master` / `main` |
 | Android NDK | `28.2.13676358` by default |
 | Android SDK / NDK target | API 36 / API 31 |
 | Runner | `ubuntu-24.04` |
 
-The workflow accepts `mesa_ref` and `ndk_version` inputs. Other source repositories currently use branch names, which are mutable; consult the run logs for the exact checked-out revisions.
+The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mesa commit.
 
 ## Pipeline
 
@@ -25,8 +25,11 @@ The workflow accepts `mesa_ref` and `ndk_version` inputs. Other source repositor
 5. Build Mesa host tools.
 6. Cross-compile ARM64 and ARM32 targets.
 7. Check Mapper 4.0 selection and selected ELF dependencies.
-8. Package the expected libraries and set EGL/GLES `RUNPATH` to `$ORIGIN`.
-9. Upload the `mesa-rock-stone` ZIP artifact.
+8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
+9. Add the approved `system.prop`, generate `mesa-patch.json` and `payload_manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
+10. Upload `mesa-patch.zip` as the `mesa-patch` Actions artifact.
+
+The same `mesa-patch.zip` can be attached manually to a GitHub Release. The patcher accepts either that direct ZIP or the ZIP wrapper downloaded from Actions.
 
 ## Build modes
 
