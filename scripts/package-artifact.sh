@@ -53,8 +53,8 @@ done
 install -m 0644 "$ROOT/patch/system.prop" "$STAGE/system.prop"
 READELF="$READELF" python3 "$ROOT/scripts/create-patch-manifest.py" "$STAGE"
 rm -f "$ZIP"
-(cd "$STAGE" && zip -X -q -r "$ZIP" mesa-patch.json payload_manifest.json system.prop lib lib64)
+(cd "$STAGE" && zip -X -q -r "$ZIP" mesa-patch.json library-manifest.json system.prop lib lib64)
 unzip -t "$ZIP"
 unzip -p "$ZIP" mesa-patch.json | python3 -m json.tool >/dev/null
-unzip -p "$ZIP" payload_manifest.json | python3 -m json.tool >/dev/null
+unzip -p "$ZIP" library-manifest.json | python3 -m json.tool >/dev/null
 echo "Created portable Mesa patch package: $ZIP"
