@@ -39,7 +39,7 @@ These are the project's current build targets and integration assumptions. Shari
 
 ## Mesa source and versioning
 
-The build obtains its Mesa source from [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile). The default workflow selection is the `main` branch, but a manual workflow run can select another branch, tag, or commit through the `mesa_ref` input.
+The build obtains Mesa source directly from the upstream [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) repository. The personal fork [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile) remains on GitHub but is not used by this build pipeline. The default workflow selection is the `main` branch, but a manual workflow run can select another branch, tag, or commit through the `mesa_ref` input.
 
 Each package records:
 - Mesa version read from the checked-out source tree's `VERSION` file.
@@ -104,7 +104,7 @@ The default workflow uses Android NDK `28.2.13676358`, Android platform API 36, 
 
 ### Automatic Mesa source tracking
 
-The **Check Mesa Source Updates** workflow checks the Mesa fork's `main` branch every 12 hours. When it detects a source commit newer than the commit recorded in `build-state/mesa-source-commit.txt`, it dispatches the normal build workflow if another build is not already running. The marker is updated after a package has been successfully created and uploaded.
+The **Check Mesa Source Updates** workflow checks the upstream `riza220201/mesa-mobile` `main` branch every 12 hours. When it detects a source commit newer than the commit recorded in `build-state/mesa-source-commit.txt`, it dispatches the normal build workflow if another build is not already running. The marker is updated after a package has been successfully created and uploaded.
 
 This mechanism tracks Mesa source updates; it does not install or update drivers on a device.
 
@@ -198,6 +198,7 @@ docs/                Build, architecture, and device documentation
 
 - [Mesa](https://www.mesa3d.org/) provides the graphics stack and driver framework.
 - [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) is credited as an Android-focused technical reference. Its source, patches, tests, and device results belong to that project and are not automatically claims about this repository.
-- [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile) is the Mesa source fork selected by this build pipeline.
+- [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) is the upstream Mesa source used directly by this build pipeline.
+- [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile) remains available as a personal fork and is not part of the automated build path.
 
 The MIT license in this repository applies to its original build scripts and documentation. Mesa and other third-party components retain their respective licenses. Review upstream license and notice files before redistributing binaries.
