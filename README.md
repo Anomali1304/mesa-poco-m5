@@ -1,10 +1,29 @@
 # Mesa for Rock / Stone
 
+<sup>**Current Mesa build:** `27.0.0-devel` · **Drivers:** Panfrost (OpenGL ES) + PanVK (Vulkan) · **GPU:** Mali-G57 MC2 · **SoC:** MediaTek MT6789</sup>
+
 Android Mesa graphics-driver build for **Redmi 11 Prime 4G (rock)** and **Xiaomi POCO M5 (stone)**, targeting the MediaTek **MT6789** platform and **Arm Mali-G57 MC2** GPU.
 
 This repository builds Mesa's **Panfrost OpenGL ES** and **PanVK Vulkan** drivers for Android. It maintains the build configuration, device integration inputs, cross-compilation pipeline, validation, and a portable patch-package format. The Mesa source tree is fetched separately from [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile).
 
 > This is a device-targeted driver build and package project. It is not a kernel, firmware, ROM, boot image, recovery image, or ready-to-flash installer.
+
+## Current build version
+
+<box>
+**Mesa source version: `27.0.0-devel`**
+
+- Panfrost: built from Mesa `27.0.0-devel`.
+- PanVK: built from Mesa `27.0.0-devel`.
+- Source: [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile), default branch `main`.
+- Version source: upstream `VERSION` file.
+- Exact source commit: recorded by each build and embedded in `mesa-patch.json`.
+- Package version: independent build/package identifier (`0.1.<build number>`), not the Mesa version.
+</box>
+
+The current default source checkout reports `27.0.0-devel` in its `VERSION` file. If a workflow dispatch selects another `mesa_ref`, that run may use a different Mesa version. The package metadata and build log are authoritative for that individual artifact.
+
+Panfrost and PanVK are Mesa drivers, not independently versioned projects in this build. Their precise identity is **Mesa 27.0.0-devel + the exact Mesa Git commit** used by the build.
 
 ## Project status
 
@@ -21,25 +40,6 @@ This repository builds Mesa's **Panfrost OpenGL ES** and **PanVK Vulkan** driver
 | Universal ROM compatibility | Not claimed; depends on the target ROM and vendor stack |
 
 Build success, package validation, and runtime device validation are different stages. A green CI run confirms only the checks actually performed by that workflow.
-
-## Mesa, Panfrost and PanVK versions
-
-The project keeps three identities separate:
-
-- **Mesa source version** comes from the `VERSION` file in the exact Mesa checkout used for compilation.
-- **Mesa source revision** is the full Git commit checked out by the workflow. This identifies development snapshots even when the version string remains unchanged.
-- **Package version** identifies the generated `mesa-patch.zip`; it does not identify the Mesa source release.
-
-Panfrost and PanVK are Mesa drivers built from the same source checkout. This project therefore records their build identity as the Mesa version plus the exact Mesa commit. It does not invent independent semantic versions for either driver.
-
-The Android-focused upstream reference [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) describes its tree as **Mesa 27.0.0-devel**. That is the reference project's stated base, not a promise that every package built from this repository uses that exact revision: the actual package metadata and build log are authoritative because the workflow checks out a selectable ref of [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile).
-
-Every distributed package should be inspected for:
-- Mesa version read from `mesa/VERSION`.
-- Full Mesa Git commit and selected ref.
-- Panfrost build identity (Mesa version + commit).
-- PanVK build identity (Mesa version + commit).
-- Package version and build provenance.
 
 ## Driver components
 
