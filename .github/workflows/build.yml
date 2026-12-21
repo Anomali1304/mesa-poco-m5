@@ -260,6 +260,9 @@ jobs:
           PACKAGE_VERSION: 0.1.${{ github.run_number }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
+          test -s mesa/VERSION
+          export MESA_VERSION="$(tr -d '[:space:]' < mesa/VERSION)"
+          test -n "$MESA_VERSION"
           bash scripts/package-artifact.sh
 
       - name: Upload Mesa patch package
