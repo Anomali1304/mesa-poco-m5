@@ -89,7 +89,9 @@ package = {
         "repository": "Anomali1304/mesa-poco-m5",
         "commit": os.environ.get("GITHUB_SHA", "unknown"),
         "mesa_ref": os.environ.get("MESA_REF", "main"),
-        "mesa_commit": os.environ.get("MESA_COMMIT", "unknown")
+        "mesa_commit": os.environ.get("MESA_COMMIT", "unknown"),
+        "workflow_run_id": os.environ.get("GITHUB_RUN_ID", "unknown"),
+        "workflow_run_number": os.environ.get("GITHUB_RUN_NUMBER", "unknown")
     }
 }
 (root / "mesa-patch.json").write_text(json.dumps(package, indent=2) + "\n")
