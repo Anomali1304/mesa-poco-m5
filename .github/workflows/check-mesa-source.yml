@@ -47,7 +47,7 @@ jobs:
           echo "Mesa main: $MESA_HEAD"
           echo "Published payload Mesa commit: ${CURRENT_MESA_COMMIT:-none}"
 
-          RUNNING="$(gh run list --workflow build.yml --branch main --status in_progress --json databaseId --jq 'length')"
+          RUNNING="$(gh run list --workflow build.yml --branch main --json status --jq '[.[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length')"
           if [[ "$RUNNING" != "0" ]]; then
             echo "A Mesa build is already running; not dispatching another."
             exit 0
