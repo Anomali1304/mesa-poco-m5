@@ -10,11 +10,14 @@ on:
       - "patch/**"
   workflow_dispatch:
     inputs:
-      mesa_ref:
-        description: Upstream Mesa branch, tag, or commit
+      mesa_source:
+        description: Mesa source to build
         required: true
-        default: main
-        type: string
+        default: riza-upstream
+        type: choice
+        options:
+          - riza-upstream
+          - panfrost-frame-stability
       ndk_version:
         description: Android NDK package version
         required: true
@@ -65,13 +68,30 @@ jobs:
           NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      - name: Checkout upstream Mesa source
+      - name: Checkout selected Mesa source
         env:
-          MESA_REF: ${{ inputs.mesa_ref || 'main' }}
+          MESA_SOURCE: ${{ inputs.mesa_source || 'riza-upstream' }}
         run: |
-          git clone --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
+          case "$MESA_SOURCE" in
+            riza-upstream)
+              MESA_REPOSITORY="https://github.com/riza220201/mesa-mobile.git"
+              MESA_REF="main"
+              ;;
+            panfrost-frame-stability)
+              MESA_REPOSITORY="https://github.com/Anomali1304/mesa-mobile.git"
+              MESA_REF="panfrost-frame-stability"
+              ;;
+            *)
+              echo "Unsupported Mesa source: $MESA_SOURCE" >&2
+              exit 2
+              ;;
+          esac
+          echo "Building $MESA_SOURCE ($MESA_REPOSITORY @ $MESA_REF)"
+          git clone --filter=blob:none "$MESA_REPOSITORY" mesa
           git -C mesa checkout "$MESA_REF"
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
+          echo "MESA_SOURCE=$MESA_SOURCE" >> "$GITHUB_ENV"
+          echo "MESA_REF=$MESA_REF" >> "$GITHUB_ENV"
 
       - name: Fetch shared Rock / Stone vendor libraries
         run: |
@@ -256,7 +276,7 @@ jobs:
       - name: Create Mesa patch package
         env:
           PACKAGE_ARM64_ONLY: "false"
-          MESA_REF: ${{ inputs.mesa_ref || 'main' }}
+          MESA_REF: ${{ inputs.mesa_source || 'riza-upstream' }}
           PACKAGE_VERSION: 0.1.${{ github.run_number }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
