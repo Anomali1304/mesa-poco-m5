@@ -14,7 +14,7 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 | Android SDK / NDK target | API 36 / API 31 |
 | Runner | `ubuntu-24.04` |
 
-The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mesa commit.
+The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mesa commit. Packaging reads the upstream version from `mesa/VERSION`; the package records both that version and the full commit. Panfrost and PanVK are both built from that same checkout, so their build identities use the same Mesa version/commit rather than fabricated driver-specific versions.
 
 ## Pipeline
 
@@ -26,7 +26,7 @@ The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mes
 6. Cross-compile ARM64 and ARM32 targets.
 7. Check Mapper 4.0 selection and selected ELF dependencies.
 8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
-9. Add the approved `system.prop`, generate `mesa-patch.json` and `library-manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
+9. Add the approved `system.prop`, read the Mesa source version from `mesa/VERSION`, and generate `mesa-patch.json` with the package version, Mesa version, Mesa commit, and Panfrost/PanVK build identities. Generate `library-manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
 10. Upload `mesa-patch.zip` as the `mesa-patch-package` Actions artifact.
 
 The same `mesa-patch.zip` can be attached manually to a GitHub Release. The patcher accepts either that direct ZIP or the ZIP wrapper downloaded from Actions.
