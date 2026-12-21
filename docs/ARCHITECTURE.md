@@ -1,44 +1,79 @@
 # Architecture
 
-## Build flow
+## Build and package flow
 
 ```text
-Mesa source + Android headers + shared Rock/Stone vendor inputs
-                         |
-                         v
-                  GitHub Actions
-                         |
-              +----------+----------+
-              |                     |
-              v                     v
-          ARM64 build           ARM32 build
-              |                     |
-              +----------+----------+
-                         |
-                         v
-                   mesa-patch.zip
+Anomali1304/mesa-mobile source checkout
+                 +
+Android / LineageOS headers and VNDK
+                 +
+Shared Rock / Stone vendor sysroot
+                 |
+                 v
+       Mesa Android configuration
+                 |
+          +------+------+
+          |             |
+          v             v
+       ARM64           ARM32
+          |             |
+          +------+------+
+                 |
+                 v
+       EGL / GLES / Gallium / PanVK
+                 |
+                 v
+          package staging
+                 |
+        +--------+---------+
+        |                  |
+        v                  v
+ mesa-patch.json    library-manifest.json
+        |                  |
+        +--------+---------+
+                 |
+                 v
+          mesa-patch.zip
 ```
 
-The package contains EGL, OpenGL ES, Gallium Panfrost, and PanVK libraries for both Android process ABIs, plus `system.prop`, `mesa-patch.json`, and `library-manifest.json`.
+The build uses one shared MT6789 target for Redmi 11 Prime 4G (`rock`) and POCO M5 (`stone`). It compiles Mesa's Panfrost OpenGL ES and PanVK Vulkan drivers for ARM64 and ARM32 Android processes.
+
+## Driver outputs
+
+| Library | Purpose |
+|---|---|
+| `libEGL_mesa.so` | Mesa EGL entry point |
+| `libGLESv1_CM_mesa.so` | OpenGL ES 1.x entry point |
+| `libGLESv2_mesa.so` | OpenGL ES entry point |
+| `libgallium_dri.so` | Gallium driver implementation used by the GLES stack |
+| `vulkan.panvk.so` | PanVK Vulkan HAL module |
+
+EGL/GLES libraries are staged with `RUNPATH=$ORIGIN` to locate adjacent Gallium components. The manifest records the final packaged paths and ELF metadata.
 
 ## Package layout
 
-| Path | Contents |
+| Path | Purpose |
 |---|---|
-| `lib/egl/`, `lib64/egl/` | EGL, GLES, and Gallium libraries |
-| `lib/hw/`, `lib64/hw/` | PanVK Vulkan HAL |
-| `system.prop` | Mesa EGL and PanVK graphics properties |
-| `mesa-patch.json` | Package identity, target, ABI, and provenance |
-| `library-manifest.json` | Per-library SHA-256 and ELF metadata |
+| `mesa-patch.json` | Package identity, package version, Mesa version/ref/commit, Panfrost/PanVK build identities, target and provenance |
+| `library-manifest.json` | Library paths, sizes, SHA-256 hashes, and ELF metadata |
+| `system.prop` | Graphics properties supplied by the package |
+| `lib/` | ARM32 EGL/GLES/Gallium/Vulkan libraries |
+| `lib64/` | ARM64 EGL/GLES/Gallium/Vulkan libraries |
 
-EGL/GLES libraries use an origin-relative RUNPATH to locate `libgallium_dri.so` in the same directory.
+Package version and Mesa version are independent. Mesa version is read from the checked-out source `VERSION` file; the full commit is recorded to identify the precise source tree. Panfrost and PanVK use the same Mesa source revision and are not assigned fabricated independent semantic versions.
+
+## Source and build provenance
+
+The workflow selects a ref of `Anomali1304/mesa-mobile`, checks out that revision, and records its full commit. It stages Android platform headers, VNDK libraries, and the shared Rock/Stone vendor inputs before cross-compiling. The exact version and revision used by a package must be read from that package's `mesa-patch.json` and the associated Actions log.
+
+The Android-focused reference [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) describes its own tree as Mesa 27.0.0-devel. This is upstream reference context, not a hardcoded version for every build produced here.
 
 ## Distribution
 
-The exact same `mesa-patch.zip` is uploaded as the `mesa-patch-package` Actions artifact and may be attached to a GitHub Release. The Actions download is an outer ZIP wrapper containing the package ZIP; the patcher unwraps and validates it.
+The canonical output is `mesa-patch.zip`. It is uploaded as the `mesa-patch-package` Actions artifact and may also be attached manually to a GitHub Release. The Actions download is an outer ZIP wrapper containing the canonical package; the standalone patcher can import either form.
 
 ## Project boundaries
 
-This repository builds and packages Mesa for Redmi 11 Prime 4G (`rock`) and POCO M5 (`stone`) using one shared MT6789 target. It does not contain the Mesa source tree, proprietary vendor files, Android system images, kernel sources, firmware, or a device installer. It also does not modify the Android graphics loader or configure a ROM.
+This repository owns the Rock/Stone build configuration, Android cross-compilation pipeline, package metadata, and package creation. It does not vendor the complete Mesa source tree, proprietary vendor binaries, Android system images, kernel sources, firmware, or a device installer.
 
-Compilation alone does not establish runtime compatibility. The target kernel interface, vendor graphics stack, Android linker namespaces, graphics loaders, and SELinux policy remain part of device integration.
+Compilation and package integrity checks do not establish runtime compatibility. The kernel KBASE interface, vendor dependencies, graphics loaders, mapper/gralloc, linker namespaces, SELinux policy, and device firmware remain part of integration.
