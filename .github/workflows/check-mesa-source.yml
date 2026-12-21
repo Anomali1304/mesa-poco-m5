@@ -51,7 +51,7 @@ jobs:
           echo "Mesa main: $MESA_HEAD"
           echo "Published payload Mesa commit: ${CURRENT_MESA_COMMIT:-none}"
 
-          RUNNING="$(gh run list --workflow build.yml --branch main --json status --jq '[.[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length')"
+          RUNNING="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main --json status --jq '[.[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length')"
           if [[ "$RUNNING" != "0" ]]; then
             echo "A Mesa build is already running; not dispatching another."
             exit 0
@@ -63,4 +63,4 @@ jobs:
           fi
 
           echo "Mesa source changed; dispatching the normal package build."
-          gh workflow run build.yml --ref main -f mesa_ref=main -f ndk_version=28.2.13676358
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f mesa_ref=main -f ndk_version=28.2.13676358
