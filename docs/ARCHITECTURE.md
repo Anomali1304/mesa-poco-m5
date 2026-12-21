@@ -3,7 +3,7 @@
 ## Build and package flow
 
 ```text
-Anomali1304/mesa-mobile source checkout
+riza220201/mesa-mobile source checkout
                  +
 Android / LineageOS headers and VNDK
                  +
@@ -64,7 +64,7 @@ Package version and Mesa version are independent. Mesa version is read from the 
 
 ## Source and build provenance
 
-The workflow selects a ref of `Anomali1304/mesa-mobile`, checks out that revision, and records its full commit. It stages Android platform headers, VNDK libraries, and the shared Rock/Stone vendor inputs before cross-compiling. The exact version and revision used by a package must be read from that package's `mesa-patch.json` and the associated Actions log.
+The workflow selects a ref of `riza220201/mesa-mobile`, checks out that revision, and records its full commit. It stages Android platform headers, VNDK libraries, and the shared Rock/Stone vendor inputs before cross-compiling. The exact version and revision used by a package must be read from that package's `mesa-patch.json` and the associated Actions log.
 
 The Android-focused reference [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) describes its own tree as Mesa 27.0.0-devel. This is upstream reference context, not a hardcoded version for every build produced here.
 
