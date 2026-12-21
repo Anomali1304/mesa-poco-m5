@@ -1,3 +1,0 @@
-# Graphics properties supplied by the Mesa patch package.
-ro.hardware.egl=mesa
-ro.hardware.vulkan=panvk

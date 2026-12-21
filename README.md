@@ -111,7 +111,7 @@ mesa-patch.zip
 | `lib/` | ARM32 driver libraries |
 | `lib64/` | ARM64 driver libraries |
 
-**Package ID:** `org.anomali.mesa.rock-stone.mt6789`
+**Package ID:** `com.mesa.patcher.mesa.rock-stone.mt6789`
 
 The package manifest and library manifest provide integrity and consistency information. They do not constitute a cryptographic publisher signature or independently prove that a binary is safe or compatible with a particular ROM.
 
