@@ -1,6 +1,10 @@
 name: Check Mesa Source Updates
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/check-mesa-source.yml"
   workflow_dispatch:
   schedule:
     - cron: "23 */12 * * *"
