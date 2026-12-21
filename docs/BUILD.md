@@ -26,8 +26,8 @@ The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mes
 6. Cross-compile ARM64 and ARM32 targets.
 7. Check Mapper 4.0 selection and selected ELF dependencies.
 8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
-9. Add the approved `system.prop`, generate `mesa-patch.json` and `payload_manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
-10. Upload `mesa-patch.zip` as the `mesa-patch` Actions artifact.
+9. Add the approved `system.prop`, generate `mesa-patch.json` and `library-manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
+10. Upload `mesa-patch.zip` as the `mesa-patch-package` Actions artifact.
 
 The same `mesa-patch.zip` can be attached manually to a GitHub Release. The patcher accepts either that direct ZIP or the ZIP wrapper downloaded from Actions.
 
