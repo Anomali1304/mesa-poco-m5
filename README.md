@@ -78,7 +78,8 @@ GitHub Actions is the reference build environment. The workflow:
 5. Checks selected graphics integration and ELF dependencies.
 6. Stages the driver libraries and approved `system.prop`.
 7. Reads the Mesa version from the checked-out source tree and generates package metadata and the library manifest.
-8. Creates and uploads `mesa-patch.zip` as the `mesa-patch-package` Actions artifact.
+8. Creates and uploads `mesa-patch.zip` as a workflow artifact.
+9. Publishes the canonical package to the dedicated `mesa-payload` branch for the standalone patcher to consume.
 
 See [Build](docs/BUILD.md), [Architecture](docs/ARCHITECTURE.md), and [Devices](docs/DEVICE.md).
 
@@ -106,7 +107,13 @@ mesa-patch.zip
 
 Package ID: `org.anomali.mesa.rock-stone.mt6789`. Package version follows `0.1.<build number>`; this is independent of Mesa's upstream version.
 
-The same canonical archive may be attached to a GitHub Release or downloaded from Actions. The Actions download is an outer ZIP containing `mesa-patch.zip`; the standalone patcher accepts both forms.
+No GitHub Release is created. The canonical archive is published on the dedicated [`mesa-payload` branch](https://github.com/Anomali1304/mesa-poco-m5/tree/mesa-payload), which is force-updated to contain only the latest `mesa-patch.zip`. The normal Actions artifact is also retained for build inspection.
+
+## Automated source and payload handoff
+
+The `Check Mesa Source Updates` workflow checks `Anomali1304/mesa-mobile` main every 12 hours. It compares the upstream commit with the Mesa commit recorded in the currently published package and dispatches the normal build only when the source has changed and no build is already running.
+
+After a successful package build, the build workflow publishes the canonical archive to the `mesa-payload` branch using the repository's workflow token. The standalone patcher polls that public branch and synchronizes its repository-side verification fixture. This keeps the three repositories connected without a cross-repository personal token or a GitHub Release.
 
 ## Build locally
 
