@@ -69,7 +69,7 @@ if not mesa_version:
 mesa_commit = os.environ.get("MESA_COMMIT", "unknown")
 package = {
     "schema_version": 1,
-    "package_id": "com.mesa.patcher.mesa.rock-stone.mt6789",
+    "package_id": "com.mesa.patcher",
     "name": "Mesa Panfrost + PanVK for Rock / Stone",
     "version": os.environ.get("PACKAGE_VERSION", "0.1.0-dev"),
     "target": {
