@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mesa_ref:
-        description: Mesa fork branch, tag, or commit
+        description: Upstream Mesa branch, tag, or commit
         required: true
         default: main
         type: string
@@ -65,11 +65,11 @@ jobs:
           NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      - name: Checkout Mesa fork
+      - name: Checkout upstream Mesa source
         env:
           MESA_REF: ${{ inputs.mesa_ref || 'main' }}
         run: |
-          git clone --filter=blob:none https://github.com/Anomali1304/mesa-mobile.git mesa
+          git clone --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
           git -C mesa checkout "$MESA_REF"
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
 
