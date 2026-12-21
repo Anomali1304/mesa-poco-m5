@@ -78,8 +78,8 @@ GitHub Actions is the reference build environment. The workflow:
 5. Checks selected graphics integration and ELF dependencies.
 6. Stages the driver libraries and approved `system.prop`.
 7. Reads the Mesa version from the checked-out source tree and generates package metadata and the library manifest.
-8. Creates and uploads `mesa-patch.zip` as a workflow artifact.
-9. Uploads the canonical package as a GitHub Actions artifact and records the exact Mesa source commit used for the successful package.
+8. Creates `mesa-patch.zip` and uploads it as a GitHub Actions artifact.
+9. Records the exact Mesa source commit used for the successful package.
 
 See [Build](docs/BUILD.md), [Architecture](docs/ARCHITECTURE.md), and [Devices](docs/DEVICE.md).
 
