@@ -49,6 +49,25 @@ Each package records:
 
 The Mesa version and package version identify different things. The exact Mesa version and commit recorded in an individual package are authoritative for that build; do not assume every artifact uses the same Mesa revision.
 
+### Complete graphics version information
+
+A package's version information has several distinct meanings; they must not be treated as one interchangeable version number:
+
+| Version field | Meaning | Source of truth |
+|---|---|---|
+| Mesa version | Exact Mesa release/development version used to compile the drivers | The checked-out Mesa source tree's `VERSION` file |
+| Panfrost version | Mesa version of the Panfrost OpenGL driver; Panfrost is built from the same Mesa source revision | `driver_builds.Panfrost.version` in `mesa-patch.json` |
+| PanVK version | Mesa version of the PanVK Vulkan driver; PanVK is built from the same Mesa source revision | `driver_builds.PanVK.version` in `mesa-patch.json` |
+| Mesa source commit | Exact source snapshot used for both drivers | `driver_builds.*.mesa_commit` and `source.mesa_commit` |
+| Package version | Version of the distributable patch package, not the graphics drivers | `version` in `mesa-patch.json` |
+| OpenGL ES version | OpenGL ES API level actually exposed by the running EGL/GLES driver | Runtime capability query on the target device; it is not inferred from the Mesa version |
+| Vulkan API version | Vulkan API level actually exposed by the running PanVK driver (for example, Vulkan 1.x) | Runtime `VkPhysicalDeviceProperties.apiVersion` query on the target device; it is not the PanVK/Mesa version |
+| Vulkan driver version | Driver-reported Vulkan driver version | Runtime `VkPhysicalDeviceProperties.driverVersion` query; it is distinct from the Vulkan API version and Mesa version |
+
+Panfrost and PanVK currently share the same Mesa source version and commit because they are built from one Mesa checkout. They do **not** have independent upstream release numbers in this package. The Vulkan API version and Vulkan driver version are separate runtime-reported values; the current package manifest records the PanVK Mesa build version and source commit, but does not claim a Vulkan API or driver version until those values have been queried from the built driver on a target device.
+
+When reporting a build, include the Mesa version, Panfrost version, PanVK version, full Mesa commit, and package version. When reporting runtime graphics support, additionally report the actual OpenGL ES version, Vulkan API version, and Vulkan driver version from the device. Never substitute the Mesa version for any of those runtime API values.
+
 ## Project status and validation
 
 | Area | Status |
