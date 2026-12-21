@@ -25,7 +25,7 @@ The build produces the following Android graphics libraries for both 64-bit and 
 
 The EGL/GLES libraries use `RUNPATH=$ORIGIN` to locate the adjacent Gallium library.
 
-The output is packaged as the `mesa-rock-stone.zip` GitHub Actions artifact. It contains shared libraries only; it is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
+The output is packaged as `mesa-patch.zip`. The package includes the ARM32/ARM64 libraries, `system.prop`, `mesa-patch.json`, and `payload_manifest.json` with SHA-256 and ELF metadata. The same ZIP can be attached to a GitHub Release or downloaded as the `mesa-patch` Actions artifact. It is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
 
 ## Target platform
 
@@ -47,7 +47,7 @@ GitHub Actions is the reference build environment.
 1. Open [the build workflow](.github/workflows/build.yml).
 2. Select **Android Mesa library package** and run the workflow.
 3. Keep the default Mesa ref and NDK version unless testing another combination.
-4. Download the `mesa-rock-stone` artifact from the completed workflow run.
+4. Download the `mesa-patch` artifact from the completed workflow run. The downloaded Actions ZIP wraps `mesa-patch.zip`; the patcher can import the wrapper directly.
 
 See the [build documentation](docs/BUILD.md) for source inputs, build modes, and pipeline details.
 
