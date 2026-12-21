@@ -243,7 +243,7 @@ jobs:
           git clone --depth=1 --branch lineage-23.2 https://github.com/LineageOS/android_hardware_interfaces.git aosp/hardware/interfaces
           git clone --depth=1 --branch lineage-23.2 https://github.com/LineageOS/android_frameworks_native.git aosp/frameworks/native
 
-      - name: Build unified Rock / Stone Android Mesa GLES and PanVK for ARM32 and ARM64
+      - name: Build Mesa Panfrost and PanVK libraries for ARM32 and ARM64
         env:
           MESA_BUILD_MODE: real
           AOSP_ROOT: ${{ github.workspace }}/aosp
@@ -253,10 +253,11 @@ jobs:
           BUILD_ARM32: "true"
         run: bash scripts/build-mesa.sh "$ANDROID_NDK_HOME" "$GITHUB_WORKSPACE/mesa"
 
-      - name: Package complete ARM32 and ARM64 libraries
+      - name: Create Mesa patch package
         env:
           PACKAGE_ARM64_ONLY: "false"
           MESA_REF: ${{ inputs.mesa_ref || 'main' }}
+          PACKAGE_VERSION: 0.1.${{ github.run_number }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
           bash scripts/package-artifact.sh
