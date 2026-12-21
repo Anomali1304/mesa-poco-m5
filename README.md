@@ -199,6 +199,5 @@ docs/                Build, architecture, and device documentation
 - [Mesa](https://www.mesa3d.org/) provides the graphics stack and driver framework.
 - [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) is credited as an Android-focused technical reference. Its source, patches, tests, and device results belong to that project and are not automatically claims about this repository.
 - [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) is the upstream Mesa source used directly by this build pipeline.
-- [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile) remains available as a personal fork and is not part of the automated build path.
 
 The MIT license in this repository applies to its original build scripts and documentation. Mesa and other third-party components retain their respective licenses. Review upstream license and notice files before redistributing binaries.
