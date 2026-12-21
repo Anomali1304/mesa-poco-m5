@@ -10,7 +10,6 @@ This repository builds Mesa's **Panfrost OpenGL ES** and **PanVK Vulkan** driver
 
 ## Current build version
 
-<box>
 **Mesa source version: `27.0.0-devel`**
 
 - Panfrost: built from Mesa `27.0.0-devel`.
@@ -19,7 +18,6 @@ This repository builds Mesa's **Panfrost OpenGL ES** and **PanVK Vulkan** driver
 - Version source: upstream `VERSION` file.
 - Exact source commit: recorded by each build and embedded in `mesa-patch.json`.
 - Package version: independent build/package identifier (`0.1.<build number>`), not the Mesa version.
-</box>
 
 The current default source checkout reports `27.0.0-devel` in its `VERSION` file. If a workflow dispatch selects another `mesa_ref`, that run may use a different Mesa version. The package metadata and build log are authoritative for that individual artifact.
 
