@@ -63,6 +63,10 @@ if props != {"ro.hardware.egl": "mesa", "ro.hardware.vulkan": "panvk"}:
 
 manifest = {"schema_version": 1, "files": files}
 (root / "library-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+mesa_version = os.environ.get("MESA_VERSION", "").strip()
+if not mesa_version:
+    raise SystemExit("MESA_VERSION is required; read it from the Mesa checkout VERSION file")
+mesa_commit = os.environ.get("MESA_COMMIT", "unknown")
 package = {
     "schema_version": 1,
     "package_id": "org.anomali.mesa.rock-stone.mt6789",
@@ -75,6 +79,11 @@ package = {
     },
     "abis": ["armeabi-v7a", "arm64-v8a"],
     "drivers": ["Panfrost", "PanVK"],
+    "mesa_version": mesa_version,
+    "driver_builds": {
+        "Panfrost": {"version": mesa_version, "version_source": "Mesa VERSION", "mesa_commit": mesa_commit},
+        "PanVK": {"version": mesa_version, "version_source": "Mesa VERSION", "mesa_commit": mesa_commit}
+    },
     "system_prop_sha256": hashlib.sha256(system_prop.read_bytes()).hexdigest(),
     "source": {
         "repository": "Anomali1304/mesa-poco-m5",
