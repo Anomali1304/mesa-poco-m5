@@ -1,0 +1,50 @@
+name: Check Mesa Source Updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/check-mesa-source.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */12 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: mesa-source-update-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check whether the Mesa source commit changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          MESA_HEAD="$(git ls-remote https://github.com/Anomali1304/mesa-mobile.git refs/heads/main | awk '{print $1}')"
+          test -n "$MESA_HEAD"
+
+          CURRENT_MESA_COMMIT="$(curl -fsSL https://raw.githubusercontent.com/Anomali1304/mesa-poco-m5/main/build-state/mesa-source-commit.txt || true)"
+
+          echo "Mesa main: $MESA_HEAD"
+          echo "Last packaged Mesa commit: ${CURRENT_MESA_COMMIT:-none}"
+
+          RUNNING="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main --json status --jq '[.[] | select(.status == "in_progress" or .status == "queued" or .status == "pending")] | length')"
+          if [[ "$RUNNING" != "0" ]]; then
+            echo "A Mesa build is already running; not dispatching another."
+            exit 0
+          fi
+
+          if [[ "$MESA_HEAD" == "$CURRENT_MESA_COMMIT" ]]; then
+            echo "Last packaged Mesa commit already matches Mesa main."
+            exit 0
+          fi
+
+          echo "Mesa source changed; dispatching the normal package build."
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f mesa_ref=main -f ndk_version=28.2.13676358
