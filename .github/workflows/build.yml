@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -272,3 +272,18 @@ jobs:
           path: out/artifacts/mesa-patch.zip
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish latest package to the public sync branch
+        run: |
+          set -euo pipefail
+          PACKAGE="$RUNNER_TEMP/mesa-patch.zip"
+          cp out/artifacts/mesa-patch.zip "$PACKAGE"
+          git checkout --orphan mesa-payload
+          git rm -rf . >/dev/null 2>&1 || true
+          git clean -fdx
+          cp "$PACKAGE" mesa-patch.zip
+          git add mesa-patch.zip
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Publish Mesa payload from \${GITHUB_SHA}"
+          git push --force origin HEAD:refs/heads/mesa-payload
