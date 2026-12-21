@@ -25,7 +25,7 @@ The build produces the following Android graphics libraries for both 64-bit and 
 
 The EGL/GLES libraries use `RUNPATH=$ORIGIN` to locate the adjacent Gallium library.
 
-The output is packaged as `mesa-patch.zip` (package ID: `org.anomali.mesa.rock-stone.mt6789`). The package includes the ARM32/ARM64 libraries, `system.prop`, `mesa-patch.json`, and `library-manifest.json` with SHA-256 and ELF metadata. The same ZIP can be attached to a GitHub Release or downloaded as the `mesa-patch-package` Actions artifact. It is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
+The output is packaged as `mesa-patch.zip` (package ID: `org.anomali.mesa.rock-stone.mt6789`, versioned `0.1.<build number>`). The package includes the ARM32/ARM64 libraries, `system.prop`, `mesa-patch.json`, and `library-manifest.json` with SHA-256 and ELF metadata. The same ZIP can be attached to a GitHub Release or downloaded as the `mesa-patch-package` Actions artifact. It is not a boot image, kernel, firmware, recovery image, or ready-to-flash installer.
 
 ## Target platform
 
