@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          MESA_HEAD="$(git ls-remote https://github.com/Anomali1304/mesa-mobile.git refs/heads/main | awk '{print $1}')"
+          MESA_HEAD="$(git ls-remote https://github.com/riza220201/mesa-mobile.git refs/heads/main | awk '{print $1}')"
           test -n "$MESA_HEAD"
 
           CURRENT_MESA_COMMIT="$(curl -fsSL https://raw.githubusercontent.com/Anomali1304/mesa-poco-m5/main/build-state/mesa-source-commit.txt || true)"
