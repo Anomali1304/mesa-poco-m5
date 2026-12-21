@@ -62,12 +62,12 @@ if props != {"ro.hardware.egl": "mesa", "ro.hardware.vulkan": "panvk"}:
     raise SystemExit("system.prop must define only the approved Mesa EGL and PanVK properties")
 
 manifest = {"schema_version": 1, "files": files}
-(root / "payload_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+(root / "library-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 package = {
     "schema_version": 1,
-    "package_id": "mesa-rock-stone-mt6789",
+    "package_id": "org.anomali.mesa.rock-stone.mt6789",
     "name": "Mesa Panfrost + PanVK for Rock / Stone",
-    "version": os.environ.get("PACKAGE_VERSION", "continuous"),
+    "version": os.environ.get("PACKAGE_VERSION", "0.1.0-dev"),
     "target": {
         "devices": ["redmi-11-prime-4g", "poco-m5"],
         "soc": "MT6789",
