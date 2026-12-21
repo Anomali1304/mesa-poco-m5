@@ -59,4 +59,4 @@ jobs:
           fi
 
           echo "Mesa source changed; dispatching the normal package build."
-          gh workflow run build.yml --ref main -f mesa_ref=main
+          gh workflow run build.yml --ref main -f mesa_ref=main -f ndk_version=28.2.13676358
