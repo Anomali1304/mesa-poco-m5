@@ -265,11 +265,11 @@ jobs:
           test -n "$MESA_VERSION"
           bash scripts/package-artifact.sh
 
-      - name: Upload Mesa patch package
+      - name: Upload versioned Mesa driver package
         uses: actions/upload-artifact@v4
         with:
-          name: mesa-patch-package
-          path: out/artifacts/mesa-patch.zip
+          name: mesa-drivers-package
+          path: out/artifacts/mesa-drivers-*-android-universal.zip
           if-no-files-found: error
           retention-days: 90
 

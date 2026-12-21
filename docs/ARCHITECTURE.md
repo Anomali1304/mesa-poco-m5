@@ -33,7 +33,7 @@ Shared Rock / Stone vendor sysroot
         +--------+---------+
                  |
                  v
-          mesa-patch.zip
+          mesa-drivers-<Mesa-version>-android-universal.zip
 ```
 
 The build uses one shared MT6789 target for Redmi 11 Prime 4G (`rock`) and POCO M5 (`stone`). It compiles Mesa's Panfrost OpenGL ES and PanVK Vulkan drivers for ARM64 and ARM32 Android processes.
@@ -70,7 +70,7 @@ The Android-focused reference [riza220201/mesa-mobile](https://github.com/riza22
 
 ## Distribution
 
-The canonical output is `mesa-patch.zip`. It is uploaded as the `mesa-patch-package` Actions artifact and may also be attached manually to a GitHub Release. The Actions download is an outer ZIP wrapper containing the canonical package; the standalone patcher can import either form.
+The canonical output is `mesa-drivers-<Mesa-version>-android-universal.zip`. It is uploaded as the `mesa-drivers-package` Actions artifact and may also be attached manually to a GitHub Release. The Actions download is an outer ZIP wrapper containing the canonical package; the standalone patcher can import either form.
 
 ## Project boundaries
 

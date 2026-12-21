@@ -2,10 +2,15 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+: "${MESA_VERSION:?MESA_VERSION must be set from the checked-out Mesa VERSION file}"
 OUT=${OUT:-"$ROOT/out"}
 ART="$OUT/artifacts"
 STAGE="$OUT/package-stage"
-ZIP="$ART/mesa-patch.zip"
+if [[ "${PACKAGE_ARM64_ONLY:-false}" == true ]]; then
+  ZIP="$ART/mesa-drivers-${MESA_VERSION}-android-arm64.zip"
+else
+  ZIP="$ART/mesa-drivers-${MESA_VERSION}-android-universal.zip"
+fi
 ARM32="$ART/armv7a-linux-androideabi"
 ARM64="$ART/aarch64-linux-android"
 FILES=(libEGL_mesa.so libGLESv1_CM_mesa.so libGLESv2_mesa.so libgallium_dri.so)
@@ -57,4 +62,4 @@ rm -f "$ZIP"
 unzip -t "$ZIP"
 unzip -p "$ZIP" mesa-patch.json | python3 -m json.tool >/dev/null
 unzip -p "$ZIP" library-manifest.json | python3 -m json.tool >/dev/null
-echo "Created portable Mesa patch package: $ZIP"
+echo "Created portable Mesa driver package: $ZIP"

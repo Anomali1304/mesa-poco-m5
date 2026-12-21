@@ -5,7 +5,7 @@ Android builds of Mesa **Panfrost** (OpenGL ES) and **PanVK** (Vulkan) for:
 - **Redmi 11 Prime 4G** — device codename `rock`
 - **Xiaomi POCO M5** — device codename `stone`
 
-Both devices use the **MediaTek MT6789** platform and **Arm Mali-G57 MC2** GPU. This repository contains the device-targeted Android build configuration, integration inputs, cross-compilation workflow, validation scripts, and patch-package generation.
+Both devices use the **MediaTek MT6789** platform and **Arm Mali-G57 MC2** GPU. This repository contains the device-targeted Android build configuration, integration inputs, cross-compilation workflow, validation scripts, and driver-package generation.
 
 > **This is a driver build and packaging project—not a ROM, kernel, firmware image, recovery image, or ready-to-flash ZIP.** It does not flash or install anything on a device.
 
@@ -47,7 +47,7 @@ Each package records:
 - Selected Mesa ref and build provenance.
 - A separate package version in the form `0.1.<build number>`.
 
-The Mesa version and package version identify different things. The exact Mesa version and commit recorded in an individual package are authoritative for that build; do not assume every artifact uses the same Mesa revision.
+The Mesa version and package version identify different things. The exact Mesa version and commit recorded in an individual package are authoritative for that build; do not assume every artifact uses the same Mesa revision. The downloadable archive is named `mesa-drivers-<Mesa-version>-android-universal.zip` and includes both ARM32 and ARM64 driver libraries.
 
 ### Complete graphics version information
 
@@ -59,7 +59,7 @@ A package's version information has several distinct meanings; they must not be 
 | Panfrost version | Mesa version of the Panfrost OpenGL driver; Panfrost is built from the same Mesa source revision | `driver_builds.Panfrost.version` in `mesa-patch.json` |
 | PanVK version | Mesa version of the PanVK Vulkan driver; PanVK is built from the same Mesa source revision | `driver_builds.PanVK.version` in `mesa-patch.json` |
 | Mesa source commit | Exact source snapshot used for both drivers | `driver_builds.*.mesa_commit` and `source.mesa_commit` |
-| Package version | Version of the distributable patch package, not the graphics drivers | `version` in `mesa-patch.json` |
+| Package version | Version of the distributable driver package, not the graphics drivers | `version` in `mesa-patch.json` |
 | OpenGL ES version | **OpenGL ES 3.2** | Runtime-reported by SurfaceFlinger on the tested POCO M5 environment |
 | Vulkan API version | **Vulkan 1.4.368** | Runtime-reported by the device's Vulkan information page |
 | Vulkan driver | **PanVK** | Runtime driver identity; the corresponding system property is `ro.hardware.vulkan=panvk` |
@@ -98,7 +98,7 @@ GitHub Actions is the reference build environment. The workflow broadly performs
 6. Checks selected graphics integration details and ELF dependencies.
 7. Stages the resulting driver libraries and the package's `system.prop`.
 8. Generates package metadata and a library manifest from the built files.
-9. Creates `mesa-patch.zip` and uploads it as a GitHub Actions artifact.
+9. Creates `mesa-drivers-<Mesa-version>-android-universal.zip` and uploads it as a GitHub Actions artifact.
 
 The default workflow uses Android NDK `28.2.13676358`, Android platform API 36, NDK API 31, and an Ubuntu 24.04 runner. The workflow also fetches external Android, VNDK, and vendor inputs; see [Build](docs/BUILD.md) for the configured sources and details.
 
@@ -110,10 +110,10 @@ This mechanism tracks Mesa source updates; it does not install or update drivers
 
 ## Patch package
 
-The canonical build output is **`mesa-patch.zip`**:
+The canonical build output is **`mesa-drivers-<Mesa-version>-android-universal.zip`**:
 
 ```text
-mesa-patch.zip
+mesa-drivers-<Mesa-version>-android-universal.zip
 ├── mesa-patch.json
 ├── library-manifest.json
 ├── system.prop
@@ -139,9 +139,9 @@ The package manifest and library manifest provide integrity and consistency info
 
 ### Downloading the artifact
 
-No GitHub Release is created by this repository. The workflow uploads the canonical `mesa-patch.zip` as the **`mesa-patch-package`** GitHub Actions artifact, with a configured retention period of 90 days.
+No GitHub Release is created by this repository. The workflow uploads the canonical `mesa-drivers-<Mesa-version>-android-universal.zip` as the **`mesa-drivers-package`** GitHub Actions artifact, with a configured retention period of 90 days.
 
-GitHub downloads an artifact as an outer ZIP archive. The standalone patcher supports importing the Actions artifact ZIP wrapper as well as the canonical `mesa-patch.zip` when it is available separately. Use the package intended for the patcher; this repository does not provide a flashable installer.
+GitHub downloads an artifact as an outer ZIP archive. The standalone patcher supports importing the Actions artifact ZIP wrapper as well as the canonical `mesa-drivers-<Mesa-version>-android-universal.zip` when it is available separately. Use the package intended for the patcher; this repository does not provide a flashable installer.
 
 ## Local build
 

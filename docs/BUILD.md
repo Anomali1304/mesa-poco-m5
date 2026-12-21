@@ -26,11 +26,11 @@ The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mes
 6. Cross-compile ARM64 and ARM32 targets.
 7. Check Mapper 4.0 selection and selected ELF dependencies.
 8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
-9. Add the approved `system.prop`, read the Mesa source version from `mesa/VERSION`, and generate `mesa-patch.json` with the package version, Mesa version, Mesa commit, and Panfrost/PanVK build identities. Generate `library-manifest.json` from the actual ELF files, then create `mesa-patch.zip`.
-10. Upload `mesa-patch.zip` as the `mesa-patch-package` Actions artifact.
+9. Add the approved `system.prop`, read the Mesa source version from `mesa/VERSION`, and generate `mesa-patch.json` with the package version, Mesa version, Mesa commit, and Panfrost/PanVK build identities. Generate `library-manifest.json` from the actual ELF files, then create `mesa-drivers-<Mesa-version>-android-universal.zip`.
+10. Upload `mesa-drivers-<Mesa-version>-android-universal.zip` as the `mesa-drivers-package` Actions artifact.
 11. Record the Mesa source commit used by the successful package build in `build-state/mesa-source-commit.txt`.
 
-No GitHub Release is created. The canonical package is retained as the `mesa-patch-package` Actions artifact for 90 days. The patcher accepts the artifact ZIP wrapper directly; it can also accept the canonical ZIP if distributed separately.
+No GitHub Release is created. The canonical package is retained as the `mesa-drivers-package` Actions artifact for 90 days. The patcher accepts the artifact ZIP wrapper directly; it can also accept the canonical ZIP if distributed separately.
 
 ## Automatic source tracking
 
