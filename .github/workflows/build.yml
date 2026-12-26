@@ -293,6 +293,19 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Publish Mesa driver release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mesa-driver-v0.1.${{ github.run_number }}
+          name: Mesa Panfrost + PanVK 0.1.${{ github.run_number }}
+          body: |
+            Mesa Panfrost + PanVK package for the shared Rock / Stone target.
+            Package includes ARM32 and ARM64 libraries.
+            The release asset is the exact ZIP consumed by Mesa Vendor Patcher's Online Repository.
+          files: out/artifacts/mesa-drivers-*-android-universal.zip
+          fail_on_unmatched_files: true
+          make_latest: true
+
       - name: Record successfully packaged Mesa source commit
         run: |
           set -euo pipefail
