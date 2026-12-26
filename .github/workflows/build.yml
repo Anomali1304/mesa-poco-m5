@@ -272,56 +272,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --force --tags origin
-          latest="$(git tag --list 'mesa-driver-v*' | sed -n 's/^mesa-driver-v//p' | grep -E '^1\.[0-9]+\.[0-9]+        env:
-          PACKAGE_ARM64_ONLY: "false"
-          MESA_REF: ${{ inputs.mesa_source || 'riza-upstream' }}
-          PACKAGE_VERSION: ${{ steps.version.outputs.package_version }}
-        run: |
-          export MESA_COMMIT="$(cat mesa-commit.txt)"
-          test -s mesa/VERSION
-          export MESA_VERSION="$(tr -d '[:space:]' < mesa/VERSION)"
-          test -n "$MESA_VERSION"
-          bash scripts/package-artifact.sh
-
-      - name: Upload versioned Mesa driver package
-        uses: actions/upload-artifact@v4
-        with:
-          name: mesa-drivers-package
-          path: out/artifacts/mesa-drivers-*-android-universal.zip
-          if-no-files-found: error
-          retention-days: 90
-
-      - name: Publish Mesa driver release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: mesa-driver-v${{ steps.version.outputs.package_version }}
-          name: Mesa Panfrost + PanVK ${{ steps.version.outputs.package_version }}
-          body: |
-            Mesa Panfrost + PanVK package for the shared Rock / Stone target.
-            Package includes ARM32 and ARM64 libraries.
-            The release asset is the exact ZIP consumed by Mesa Vendor Patcher's Online Repository.
-          files: out/artifacts/mesa-drivers-*-android-universal.zip
-          fail_on_unmatched_files: true
-          make_latest: true
-
-      - name: Record successfully packaged Mesa source commit
-        run: |
-          set -euo pipefail
-          MESA_COMMIT="$(cat mesa-commit.txt)"
-          git fetch origin main
-          git switch --detach origin/main
-          mkdir -p build-state
-          printf '%s\n' "$MESA_COMMIT" > build-state/mesa-source-commit.txt
-          git add build-state/mesa-source-commit.txt
-          if git diff --cached --quiet -- build-state/mesa-source-commit.txt; then
-            echo "Mesa source commit marker is already current."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: record packaged Mesa source commit"
-          git push origin HEAD:main
- | sort -V | tail -n 1 || true)"
+          latest="$(git tag --list 'mesa-driver-v*' | sed -n 's/^mesa-driver-v//p' | grep -E '^1\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
           if [[ -z "$latest" ]]; then
             next="1.0.0"
           else
