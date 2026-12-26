@@ -2,14 +2,13 @@
 name: Build Mesa Patch Package
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/build.yml"
-      - "scripts/**"
-      - "patch/**"
   workflow_dispatch:
     inputs:
+      package_version:
+        description: Driver package version (for example 1.0.0)
+        required: true
+        default: 1.0.0
+        type: string
       mesa_source:
         description: Mesa source to build
         required: true
@@ -277,7 +276,7 @@ jobs:
         env:
           PACKAGE_ARM64_ONLY: "false"
           MESA_REF: ${{ inputs.mesa_source || 'riza-upstream' }}
-          PACKAGE_VERSION: 0.1.${{ github.run_number }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
           test -s mesa/VERSION
@@ -296,8 +295,8 @@ jobs:
       - name: Publish Mesa driver release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: mesa-driver-v0.1.${{ github.run_number }}
-          name: Mesa Panfrost + PanVK 0.1.${{ github.run_number }}
+          tag_name: mesa-driver-v${{ inputs.package_version }}
+          name: Mesa Panfrost + PanVK ${{ inputs.package_version }}
           body: |
             Mesa Panfrost + PanVK package for the shared Rock / Stone target.
             Package includes ARM32 and ARM64 libraries.
