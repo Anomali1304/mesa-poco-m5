@@ -269,7 +269,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mesa-drivers-package
-          path: out/artifacts/mesa-drivers-*-android-universal.zip
+          path: out/artifacts/mesa-drivers-*-android-rock-stone.zip
           if-no-files-found: error
           retention-days: 90
 
@@ -282,7 +282,7 @@ jobs:
             Mesa Panfrost + PanVK package for the shared Rock / Stone target.
             Package includes ARM32 and ARM64 libraries.
             The release asset is the exact ZIP consumed by Mesa Vendor Patcher's Online Repository.
-          files: out/artifacts/mesa-drivers-*-android-universal.zip
+          files: out/artifacts/mesa-drivers-*-android-rock-stone.zip
           fail_on_unmatched_files: true
           make_latest: true
 
