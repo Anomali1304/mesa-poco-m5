@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check whether the Mesa source commit changed
@@ -47,4 +47,4 @@ jobs:
           fi
 
           echo "Mesa source changed; dispatching the normal package build."
-          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f mesa_ref=main -f ndk_version=28.2.13676358
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f mesa_ref=main
