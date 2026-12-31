@@ -24,14 +24,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bison flex meson ninja-build clang llvm lld libclang-dev \
-            libllvmspirvlib-18-dev spirv-tools spirv-headers \
+            spirv-tools spirv-headers \
             libdisplay-info-dev libudev-dev libdrm-dev libelf-dev \
             libexpat1-dev libwayland-dev python3-mako python3-numpy \
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
+          LLVM_VERSION="$(llvm-config --version)"
+          LLVM_MAJOR="${LLVM_VERSION%%.*}"
+          LLVM_SPIRV_PACKAGE="libllvmspirvlib-${LLVM_MAJOR}-dev"
+          apt-cache show "$LLVM_SPIRV_PACKAGE" >/dev/null 2>&1 || {
+            echo "No LLVM/SPIR-V translator development package matches LLVM $LLVM_VERSION ($LLVM_SPIRV_PACKAGE)." >&2
+            exit 1
+          }
+          sudo apt-get install -y "$LLVM_SPIRV_PACKAGE"
           python3 -m pip install --user --break-system-packages --upgrade meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "Host LLVM version: $LLVM_VERSION"
+          echo "Host LLVM/SPIR-V package: $LLVM_SPIRV_PACKAGE"
+          meson --version
 
       - name: Install Android SDK and NDK
         uses: android-actions/setup-android@v4
