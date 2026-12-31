@@ -33,7 +33,7 @@ Shared Rock / Stone vendor sysroot
         +--------+---------+
                  |
                  v
-          mesa-drivers-<Mesa-version>-android-universal.zip
+          mesa-drivers-<Mesa-version>-android-rock-stone.zip
 ```
 
 The build uses one shared MT6789 target for Redmi 11 Prime 4G (`rock`) and POCO M5 (`stone`). It compiles Mesa's Panfrost OpenGL ES and PanVK Vulkan drivers for ARM64 and ARM32 Android processes.
