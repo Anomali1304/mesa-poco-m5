@@ -3,6 +3,15 @@ name: Build Mesa Patch Package
 
 on:
   workflow_dispatch:
+    inputs:
+      frame_pacing_patch:
+        description: "Enable the experimental Panfrost kbase frame-pacing patch"
+        required: true
+        type: choice
+        options:
+          - disabled
+          - enabled
+        default: disabled
 
 concurrency:
   group: mesa-patch-package-${{ github.workflow }}-${{ github.ref }}
@@ -51,12 +60,18 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Checkout latest Riza Mesa source
+        env:
+          FRAME_PACING_PATCH: ${{ inputs.frame_pacing_patch }}
         run: |
           git clone --depth=1 --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
           git -C mesa checkout main
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
-          git -C mesa apply "$GITHUB_WORKSPACE/patches/panfrost-kbase-disable-pipelining-toggle.patch"
-          echo "Applied optional kbase pipelining runtime toggle"
+          if [[ "$FRAME_PACING_PATCH" == "enabled" ]]; then
+            git -C mesa apply "$GITHUB_WORKSPACE/patches/panfrost-kbase-disable-pipelining-toggle.patch"
+            echo "Experimental kbase frame-pacing patch: ENABLED"
+          else
+            echo "Experimental kbase frame-pacing patch: DISABLED (upstream source unchanged)"
+          fi
           echo "MESA_SOURCE=riza-upstream" >> "$GITHUB_ENV"
           echo "MESA_REF=main" >> "$GITHUB_ENV"
 
