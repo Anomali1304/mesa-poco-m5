@@ -23,65 +23,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            bison flex cmake meson ninja-build clang llvm lld libclang-dev libclang-22-dev libclang-cpp22 \
-            spirv-tools spirv-headers \
+            bison flex meson ninja-build clang llvm lld libclang-dev \
+            libllvmspirvlib-18-dev spirv-tools spirv-headers \
             libdisplay-info-dev libudev-dev libdrm-dev libelf-dev \
             libexpat1-dev libwayland-dev python3-mako python3-numpy \
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
-          # Build SPIRV-Tools with its required SPIRV-Headers checkout.
-          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Tools.git spirv-tools-src
-          git -C spirv-tools-src rev-parse HEAD | tee spirv-tools-commit.txt
-          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Headers.git spirv-tools-src/external/spirv-headers
-          git -C spirv-tools-src/external/spirv-headers rev-parse HEAD | tee spirv-headers-commit.txt
-          cmake -S spirv-tools-src -B spirv-tools-src/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib -DSPIRV_SKIP_TESTS=ON -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_WERROR=OFF
-          cmake --build spirv-tools-src/build --parallel "$(nproc)"
-          sudo cmake --install spirv-tools-src/build
-          sudo ldconfig
-          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/x86_64-linux-gnu/pkgconfig:${PKG_CONFIG_PATH:-}"
-          pkg-config --modversion SPIRV-Tools
-          # Match the versioned llvm-config executable selected by Meson.
-          LLVM_CONFIG_BIN="$(find /usr/bin -maxdepth 1 -name 'llvm-config-[0-9]*' -print | sort -V | tail -n 1)"
-          test -x "$LLVM_CONFIG_BIN" || { echo "No versioned llvm-config executable found." >&2; exit 1; }
-          LLVM_VERSION="$("$LLVM_CONFIG_BIN" --version)"
-          LLVM_SERIES="$(printf '%s' "$LLVM_VERSION" | cut -d. -f1-2)"
-          echo "Selected LLVM config: $LLVM_CONFIG_BIN ($LLVM_VERSION)"
-          TRANSLATOR_REPOSITORY="https://github.com/KhronosGroup/SPIRV-LLVM-Translator.git"
-          TRANSLATOR_TAG="$(git ls-remote --tags --refs "$TRANSLATOR_REPOSITORY" \
-            "refs/tags/v${LLVM_SERIES}.*" | awk -F/ '{print $NF}' | sort -V | tail -n 1)"
-          test -n "$TRANSLATOR_TAG" || {
-            echo "No SPIRV-LLVM-Translator release found for LLVM $LLVM_SERIES." >&2
-            exit 1
-          }
-          echo "Building latest compatible SPIRV-LLVM-Translator: $TRANSLATOR_TAG (LLVM $LLVM_VERSION)"
-          git clone --depth=1 --branch "$TRANSLATOR_TAG" "$TRANSLATOR_REPOSITORY" spirv-llvm-translator
-          git -C spirv-llvm-translator rev-parse HEAD | tee spirv-llvm-translator-commit.txt
-          cmake -S spirv-llvm-translator -B spirv-llvm-translator/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_INSTALL_PREFIX=/usr/local \
-            -DLLVM_DIR="$("$LLVM_CONFIG_BIN" --cmakedir)" \
-            -DBASE_LLVM_VERSION="$LLVM_VERSION" \
-            -DLLVM_SPIRV_INCLUDE_TESTS=OFF
-          cmake --build spirv-llvm-translator/build --parallel "$(nproc)"
-          sudo cmake --install spirv-llvm-translator/build
-          sudo ldconfig
-          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/x86_64-linux-gnu/pkgconfig:${PKG_CONFIG_PATH:-}"
-          TRANSLATOR_VERSION="$(pkg-config --modversion LLVMSPIRVLib)"
-          case "$TRANSLATOR_VERSION" in
-            "$LLVM_SERIES".*) ;;
-            *)
-              echo "Translator $TRANSLATOR_VERSION does not match LLVM $LLVM_VERSION." >&2
-              exit 1
-              ;;
-          esac
-          echo "Host LLVM version: $LLVM_VERSION"
-          echo "SPIRV-LLVM-Translator release: $TRANSLATOR_TAG"
-          echo "SPIRV-LLVM-Translator pkg-config version: $TRANSLATOR_VERSION"
-          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
           python3 -m pip install --user --break-system-packages --upgrade meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          meson --version
 
       - name: Install Android SDK and NDK
         uses: android-actions/setup-android@v4
