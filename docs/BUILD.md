@@ -12,6 +12,7 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 | VNDK 31 / 34 | Latest default-branch commits within the matching VNDK snapshots |
 | Android NDK | Latest stable package available from the Android SDK package index |
 | Host packages and Meson | Latest versions available from the Ubuntu runner and Python package index |
+| LLVM/SPIR-V Translator | Latest release matching the installed LLVM major.minor series; built from source when the Ubuntu package is behind |
 | GitHub Actions | Latest major-version action tags |
 | Runner | `ubuntu-latest` |
 
@@ -19,7 +20,7 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 
 The build intentionally follows current upstream dependencies rather than freezing them to historical commits. Mesa always defaults to the latest `main` commit from Riza's repository. The shared vendor tree, VNDK snapshots, LineageOS headers, Android NDK, host packages, Meson, GitHub Actions, and hosted Ubuntu runner are also resolved to their latest available upstream versions when a workflow runs.
 
-The workflow records resolved Git commit IDs and the selected NDK version in the build logs for traceability. These IDs are provenance records, not pins. The Android integration target remains platform API 36 / NDK API 31; using a newer NDK toolchain does not silently raise the target API level.
+The workflow records resolved Git commit IDs, the selected NDK version, and the LLVM/SPIR-V Translator release and source commit in the build logs for traceability. These IDs are provenance records, not pins. The Android integration target remains platform API 36 / NDK API 31; using a newer NDK toolchain does not silently raise the target API level.
 
 Because upstream dependencies move independently, a newer revision may introduce source or ABI incompatibilities. The build and packaging checks must pass before a new package is published. A failed update must not advance the last-successfully-packaged Mesa source marker.
 
