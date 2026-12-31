@@ -23,7 +23,7 @@ The workflow records resolved Git commit IDs and the selected NDK version in the
 
 Because upstream dependencies move independently, a newer revision may introduce source or ABI incompatibilities. The build and packaging checks must pass before a new package is published. A failed update must not advance the last-successfully-packaged Mesa source marker.
 
-The workflow accepts `mesa_ref` for manual testing, but automatic tracking always builds Riza's `main`. Packaging reads the Mesa version from `mesa/VERSION`; the package records both that version and the full source commit. Panfrost and PanVK are built from that same checkout.
+The workflow always builds the latest Riza `main`; there is no manual ref override. Packaging reads the Mesa version from `mesa/VERSION`; the package records both that version and the full source commit. Panfrost and PanVK are built from that same checkout.
 
 ## Pipeline
 
