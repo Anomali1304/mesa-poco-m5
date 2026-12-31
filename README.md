@@ -39,7 +39,7 @@ These are the project's current build targets and integration assumptions. Shari
 
 ## Mesa source and versioning
 
-The build uses only the upstream [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) repository. The workflow does not offer the personal fork or any alternate source repository as a build option. A manual workflow run may select a branch, tag, or commit through `mesa_ref`, but that ref is always checked out from Riza's repository. The default ref is `main`.
+The build uses only the upstream [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) repository. The workflow does not offer the personal fork or any alternate source repository as a build option. The workflow always checks out the latest commit on Riza's `main` branch; no alternate Mesa ref or source repository is selectable.
 
 Each package records:
 - Mesa version read from the checked-out source tree's `VERSION` file.
