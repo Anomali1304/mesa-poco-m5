@@ -6,7 +6,8 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 
 | Input | Current selection |
 |---|---|
-| Mesa source | `riza220201/mesa-mobile`, `main` by default |
+| Mesa source | `riza220201/mesa-mobile` only |
+| Mesa ref | `main` by default; optional branch, tag, or commit from the same repository |
 | Shared Rock/Stone vendor tree | `proprietary_vendor_xiaomi_rock`, `lineage-23.2` |
 | LineageOS platform headers | `lineage-23.2` |
 | VNDK 31 / 34 | Android Git, `master` / `main` |
@@ -14,12 +15,12 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 | Android SDK / NDK target | API 36 / API 31 |
 | Runner | `ubuntu-24.04` |
 
-The workflow accepts `mesa_ref` and `ndk_version`. Run logs record the exact Mesa commit. Packaging reads the upstream version from `mesa/VERSION`; the package records both that version and the full commit. Panfrost and PanVK are both built from that same checkout, so their build identities use the same Mesa version/commit rather than fabricated driver-specific versions.
+The workflow accepts `mesa_ref` and `ndk_version`. `mesa_ref` selects only a ref inside `riza220201/mesa-mobile`; there is no alternate source-repository option. Run logs record the exact Mesa commit. Packaging reads the upstream version from `mesa/VERSION`; the package records both that version and the full commit. Panfrost and PanVK are both built from that same checkout, so their build identities use the same Mesa version/commit rather than fabricated driver-specific versions.
 
 ## Pipeline
 
 1. Install host dependencies and Android SDK/NDK.
-2. Fetch the selected Mesa revision.
+2. Fetch the selected Mesa revision from `riza220201/mesa-mobile`.
 3. Stage shared Rock/Stone vendor libraries and pkg-config metadata.
 4. Stage VNDK libraries, C++ headers, and Android graphics headers.
 5. Build Mesa host tools.
