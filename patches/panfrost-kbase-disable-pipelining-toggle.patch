@@ -1,7 +1,7 @@
 diff --git a/src/gallium/drivers/panfrost/pan_jm.c b/src/gallium/drivers/panfrost/pan_jm.c
 --- a/src/gallium/drivers/panfrost/pan_jm.c
 +++ b/src/gallium/drivers/panfrost/pan_jm.c
-@@ -26,3 +26,6 @@
+@@ -26,3 +26,7 @@
  #include "kmod/kbase_kmod.h"
  #include "util/os_time.h"
 +#include "panfrost/lib/pan_env.h"
