@@ -9,11 +9,6 @@ on:
         required: true
         default: main
         type: string
-      ndk_version:
-        description: Android NDK package version
-        required: true
-        default: 28.2.13676358
-        type: string
 
 concurrency:
   group: mesa-patch-package-${{ github.workflow }}-${{ github.ref }}
@@ -24,11 +19,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
       - name: Checkout build configuration
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@v7
 
       - name: Install host build dependencies
         run: |
@@ -41,23 +36,27 @@ jobs:
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
-          python3 -m pip install --user --break-system-packages 'meson>=1.4,<2'
+          python3 -m pip install --user --break-system-packages --upgrade meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install Android SDK and NDK
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
-      - name: Install requested NDK
-        env:
-          NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
-        run: sdkmanager "ndk;${NDK_VERSION}"
-
-      - name: Export NDK path
-        env:
-          NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
-        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Install latest stable Android NDK
+        run: |
+          set -euo pipefail
+          NDK_VERSION="$(sdkmanager --list --channel=0 |
+            awk '/^Available Packages:/{available=1; next}
+                 /^Available Updates:/{available=0}
+                 available && $1 ~ /^ndk;[0-9]/ {sub(/^ndk;/, "", $1); print $1}' |
+            sort -V | tail -n 1)"
+          test -n "$NDK_VERSION" || { echo "No stable Android NDK package was found." >&2; exit 1; }
+          echo "Installing latest stable Android NDK: $NDK_VERSION"
+          sdkmanager "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_VERSION=$NDK_VERSION" >> "$GITHUB_ENV"
 
       - name: Checkout Riza Mesa source
         env:
@@ -73,9 +72,9 @@ jobs:
 
       - name: Fetch shared Rock / Stone vendor libraries
         run: |
-          git clone --filter=blob:none --no-checkout \
+          git clone --depth=1 \
             https://github.com/Asmodeus7999/proprietary_vendor_xiaomi_rock.git vendor-rock
-          git -C vendor-rock checkout --detach 23f4da1af8e19261b14eda662e790684862df990
+          git -C vendor-rock rev-parse HEAD | tee vendor-rock-commit.txt
           mkdir -p device-sysroot/lib/aarch64-linux-android \
                    device-sysroot/lib/armv7a-linux-androideabi \
                    device-sysroot/pkgconfig/aarch64-linux-android \
@@ -169,20 +168,18 @@ jobs:
       - name: Stage Android VNDK libraries and generated graphics headers
         run: |
           # VNDK 31 matches the device vendor API level for link-time libraries.
-          git clone --filter=blob:none --no-checkout --sparse \
+          git clone --depth=1 --sparse \
             https://android.googlesource.com/platform/prebuilts/vndk/v31 vndk31
-          git -C vndk31 fetch --depth=1 origin 1a059a5a203352d3e0c2fd3ccff5719cc37fc340
-          git -C vndk31 checkout --detach FETCH_HEAD
+          git -C vndk31 rev-parse HEAD | tee vndk31-commit.txt
           git -C vndk31 sparse-checkout set \
             arm/arch-arm-armv7-a-neon/shared \
             arm64/arch-arm64-armv8-a/shared \
             arm/include arm64/include
 
           # VNDK 34 carries stable-AIDL graphics-common V4 and HIDL Mapper 4.0 headers.
-          git clone --filter=blob:none --no-checkout --sparse \
+          git clone --depth=1 --sparse \
             https://android.googlesource.com/platform/prebuilts/vndk/v34 vndk34
-          git -C vndk34 fetch --depth=1 origin c8a125b446f5bb1e6a1ef0816f429f95508d74db
-          git -C vndk34 checkout --detach FETCH_HEAD
+          git -C vndk34 rev-parse HEAD | tee vndk34-commit.txt
           # VNDK snapshots keep exported headers under each target-arch
           # directory (for example arm64/include), not at repository root.
           git -C vndk34 sparse-checkout set arm/include arm64/include
@@ -241,14 +238,14 @@ jobs:
       - name: Fetch Android platform headers
         run: |
           mkdir -p aosp/system aosp/hardware aosp/frameworks
-          git clone --filter=blob:none --no-checkout https://github.com/LineageOS/android_system_core.git aosp/system/core
-          git -C aosp/system/core checkout --detach eb2de7321317226bbc1951382b3171fa59bb4d1d
-          git clone --filter=blob:none --no-checkout https://github.com/LineageOS/android_hardware_libhardware.git aosp/hardware/libhardware
-          git -C aosp/hardware/libhardware checkout --detach 0c3e9e0fe76d30d32282c7e8fcdbddc393dc297b
-          git clone --filter=blob:none --no-checkout https://github.com/LineageOS/android_hardware_interfaces.git aosp/hardware/interfaces
-          git -C aosp/hardware/interfaces checkout --detach 82c9b52a80f1a7bd9cd6797d52d586334bfa6a0d
-          git clone --filter=blob:none --no-checkout https://github.com/LineageOS/android_frameworks_native.git aosp/frameworks/native
-          git -C aosp/frameworks/native checkout --detach ac70bee677d41be737bfffb380a2a5b6e290324f
+          git clone --depth=1 https://github.com/LineageOS/android_system_core.git aosp/system/core
+          git -C aosp/system/core rev-parse HEAD | tee aosp-system-core-commit.txt
+          git clone --depth=1 https://github.com/LineageOS/android_hardware_libhardware.git aosp/hardware/libhardware
+          git -C aosp/hardware/libhardware rev-parse HEAD | tee aosp-hardware-libhardware-commit.txt
+          git clone --depth=1 https://github.com/LineageOS/android_hardware_interfaces.git aosp/hardware/interfaces
+          git -C aosp/hardware/interfaces rev-parse HEAD | tee aosp-hardware-interfaces-commit.txt
+          git clone --depth=1 https://github.com/LineageOS/android_frameworks_native.git aosp/frameworks/native
+          git -C aosp/frameworks/native rev-parse HEAD | tee aosp-frameworks-native-commit.txt
 
       - name: Build Mesa Panfrost and PanVK libraries for ARM32 and ARM64
         env:
@@ -288,7 +285,7 @@ jobs:
           bash scripts/package-artifact.sh
 
       - name: Upload versioned Mesa driver package
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@v7
         with:
           name: mesa-drivers-package
           path: out/artifacts/mesa-drivers-*-android-rock-stone.zip
@@ -296,7 +293,7 @@ jobs:
           retention-days: 90
 
       - name: Publish Mesa driver release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: mesa-driver-v${{ steps.version.outputs.package_version }}
           name: Mesa Panfrost + PanVK ${{ steps.version.outputs.package_version }}
