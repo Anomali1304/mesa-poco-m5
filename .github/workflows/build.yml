@@ -30,6 +30,26 @@ jobs:
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
+          # Ubuntu's spirv-tools package does not expose the SPIRV-Tools
+          # CMake/pkg-config development metadata required by Mesa's Meson build.
+          # Build the current Khronos sources and install their host libraries.
+          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Headers.git spirv-headers
+          git -C spirv-headers rev-parse HEAD | tee spirv-headers-commit.txt
+          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Tools.git spirv-tools-src
+          git -C spirv-tools-src rev-parse HEAD | tee spirv-tools-commit.txt
+          cmake -S spirv-tools-src -B spirv-tools-src/build \\
+            -DCMAKE_BUILD_TYPE=Release \\
+            -DCMAKE_INSTALL_PREFIX=/usr/local \\
+            -DCMAKE_INSTALL_LIBDIR=lib \\
+            -DSPIRV-Headers_SOURCE_DIR="$GITHUB_WORKSPACE/spirv-headers" \\
+            -DSPIRV_SKIP_TESTS=ON \\
+            -DSPIRV_SKIP_EXECUTABLES=ON \\
+            -DSPIRV_WERROR=OFF
+          cmake --build spirv-tools-src/build --parallel "$(nproc)"
+          sudo cmake --install spirv-tools-src/build
+          sudo ldconfig
+          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/x86_64-linux-gnu/pkgconfig:${PKG_CONFIG_PATH:-}"
+          pkg-config --modversion SPIRV-Tools
           # Match the versioned llvm-config executable selected by Meson.
           LLVM_CONFIG_BIN="$(find /usr/bin -maxdepth 1 -name 'llvm-config-[0-9]*' -print | sort -V | tail -n 1)"
           test -x "$LLVM_CONFIG_BIN" || { echo "No versioned llvm-config executable found." >&2; exit 1; }
