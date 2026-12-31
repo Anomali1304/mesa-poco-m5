@@ -100,7 +100,7 @@ GitHub Actions is the reference build environment. The workflow broadly performs
 8. Generates package metadata and a library manifest from the built files.
 9. Creates `mesa-drivers-<Mesa-version>-android-rock-stone.zip`, uploads it as a GitHub Actions artifact, and publishes the same package as a GitHub Release asset.
 
-The default workflow uses Android NDK `28.2.13676358`, Android platform API 36, NDK API 31, and an Ubuntu 24.04 runner. The workflow also fetches external Android, VNDK, and vendor inputs; see [Build](docs/BUILD.md) for the configured sources and details.
+The workflow follows rolling upstream dependencies: latest Riza Mesa `main`, latest available Android NDK stable package, latest default-branch Android/VNDK/vendor inputs, current Ubuntu hosted runner, latest available host packages and Meson, and current supported GitHub Actions major tags. The Android integration target remains platform API 36 / NDK API 31. Resolved commits and tool versions are recorded as build provenance, not pinned. See [Build](docs/BUILD.md) for details.
 
 ### Automatic Mesa source tracking
 
