@@ -30,21 +30,12 @@ jobs:
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
-          # Ubuntu's spirv-tools package does not expose the SPIRV-Tools
-          # CMake/pkg-config development metadata required by Mesa's Meson build.
-          # Build the current Khronos sources and install their host libraries.
-          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Headers.git spirv-headers
-          git -C spirv-headers rev-parse HEAD | tee spirv-headers-commit.txt
+          # Build SPIRV-Tools with its required SPIRV-Headers checkout.
           git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Tools.git spirv-tools-src
           git -C spirv-tools-src rev-parse HEAD | tee spirv-tools-commit.txt
-          cmake -S spirv-tools-src -B spirv-tools-src/build \\
-            -DCMAKE_BUILD_TYPE=Release \\
-            -DCMAKE_INSTALL_PREFIX=/usr/local \\
-            -DCMAKE_INSTALL_LIBDIR=lib \\
-            -DSPIRV-Headers_SOURCE_DIR="$GITHUB_WORKSPACE/spirv-headers" \\
-            -DSPIRV_SKIP_TESTS=ON \\
-            -DSPIRV_SKIP_EXECUTABLES=ON \\
-            -DSPIRV_WERROR=OFF
+          git clone --depth=1 https://github.com/KhronosGroup/SPIRV-Headers.git spirv-tools-src/external/spirv-headers
+          git -C spirv-tools-src/external/spirv-headers rev-parse HEAD | tee spirv-headers-commit.txt
+          cmake -S spirv-tools-src -B spirv-tools-src/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib -DSPIRV_SKIP_TESTS=ON -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_WERROR=OFF
           cmake --build spirv-tools-src/build --parallel "$(nproc)"
           sudo cmake --install spirv-tools-src/build
           sudo ldconfig
