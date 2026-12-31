@@ -64,7 +64,7 @@ Package version and Mesa version are independent. Mesa version is read from the 
 
 ## Source and build provenance
 
-The workflow selects a ref of `riza220201/mesa-mobile`, checks out that revision, and records its full commit. It stages Android platform headers, VNDK libraries, and the shared Rock/Stone vendor inputs before cross-compiling. The exact version and revision used by a package must be read from that package's `mesa-patch.json` and the associated Actions log.
+The workflow defaults to the latest `main` commit of `riza220201/mesa-mobile` and resolves the latest available revisions of the Android platform headers, VNDK snapshots, and shared Rock/Stone vendor inputs. The latest stable Android NDK, current Ubuntu runner packages, Meson, and supported GitHub Actions major tags are selected at workflow runtime. Resolved commit IDs and tool versions are recorded as provenance, not pinned. The exact revisions used by a package must be read from its `mesa-patch.json` and the associated Actions log.
 
 The Android-focused reference [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) describes its own tree as Mesa 27.0.0-devel. This is upstream reference context, not a hardcoded version for every build produced here.
 
