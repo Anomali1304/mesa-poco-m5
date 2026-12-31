@@ -45,7 +45,7 @@ Each package records:
 - Mesa version read from the checked-out source tree's `VERSION` file.
 - Full Mesa Git commit used for the build.
 - Selected Mesa ref and build provenance.
-- A separate package version in the form `0.1.<build number>`.
+- A separate semantic package version. The workflow starts at `1.0.0` and increments the patch component for subsequent tagged package builds.
 
 The Mesa version and package version identify different things. The exact Mesa version and commit recorded in an individual package are authoritative for that build; do not assume every artifact uses the same Mesa revision. The downloadable archive is named `mesa-drivers-<Mesa-version>-android-rock-stone.zip` and includes both ARM32 and ARM64 driver libraries.
 
@@ -98,7 +98,7 @@ GitHub Actions is the reference build environment. The workflow broadly performs
 6. Checks selected graphics integration details and ELF dependencies.
 7. Stages the resulting driver libraries and the package's `system.prop`.
 8. Generates package metadata and a library manifest from the built files.
-9. Creates `mesa-drivers-<Mesa-version>-android-rock-stone.zip` and uploads it as a GitHub Actions artifact.
+9. Creates `mesa-drivers-<Mesa-version>-android-rock-stone.zip`, uploads it as a GitHub Actions artifact, and publishes the same package as a GitHub Release asset.
 
 The default workflow uses Android NDK `28.2.13676358`, Android platform API 36, NDK API 31, and an Ubuntu 24.04 runner. The workflow also fetches external Android, VNDK, and vendor inputs; see [Build](docs/BUILD.md) for the configured sources and details.
 
@@ -139,9 +139,12 @@ The package manifest and library manifest provide integrity and consistency info
 
 ### Downloading the artifact
 
-No GitHub Release is created by this repository. The workflow uploads the canonical `mesa-drivers-<Mesa-version>-android-rock-stone.zip` as the **`mesa-drivers-package`** GitHub Actions artifact, with a configured retention period of 90 days.
+The workflow publishes the canonical `mesa-drivers-<Mesa-version>-android-rock-stone.zip` in two places:
 
-GitHub downloads an artifact as an outer ZIP archive. The standalone patcher supports importing the Actions artifact ZIP wrapper as well as the canonical `mesa-drivers-<Mesa-version>-android-rock-stone.zip` when it is available separately. Use the package intended for the patcher; this repository does not provide a flashable installer.
+- As the **`mesa-drivers-package`** GitHub Actions artifact, with a configured retention period of 90 days. Downloading this artifact from Actions produces an outer ZIP wrapper.
+- As an asset attached to a versioned GitHub Release (`mesa-driver-vX.Y.Z`). This is the persistent distribution link intended for consumers such as Mesa Vendor Patcher's Online Repository.
+
+The standalone patcher supports importing the Actions artifact ZIP wrapper as well as the canonical release asset. Use the package intended for the patcher; this repository does not provide a flashable installer.
 
 ## Local build
 
