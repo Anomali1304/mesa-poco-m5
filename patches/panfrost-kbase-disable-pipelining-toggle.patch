@@ -1,0 +1,21 @@
+diff --git a/src/gallium/drivers/panfrost/pan_jm.c b/src/gallium/drivers/panfrost/pan_jm.c
+index 0000000..0000000 100644
+--- a/src/gallium/drivers/panfrost/pan_jm.c
++++ b/src/gallium/drivers/panfrost/pan_jm.c
+@@ -25,6 +25,7 @@
+ #if defined(HAVE_PAN_KMOD_KBASE)
+ #include "kmod/kbase_kmod.h"
+ #include "util/os_time.h"
++#include "panfrost/lib/pan_env.h"
+ #endif
+ 
+ #if PAN_ARCH >= 10
+@@ -257,7 +258,10 @@ jm_submit_batch_kbase(struct panfrost_batch *batch, bool has_draws,
+     struct kbase_kmod_jm_bo_ref *refs = NULL;
+     unsigned nr_refs = 0;
+-    bool pipelined = dev->tiler_heap2 && n == 2 && batch->heap_slot >= 0;
++    /* Keep the normal two-heap fast path by default. This runtime switch is
++     * useful for isolating frame-pacing regressions on kbase JM devices. */
++    bool pipelined = !pan_env_flag("PAN_KBASE_DISABLE_PIPELINING") &&
++                     dev->tiler_heap2 && n == 2 && batch->heap_slot >= 0;
+     if (pipelined) {
