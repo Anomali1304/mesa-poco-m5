@@ -4,38 +4,26 @@ This page documents [`.github/workflows/build.yml`](../.github/workflows/build.y
 
 ## Inputs
 
-| Input | Current selection |
+| Input | Selection |
 |---|---|
-| Mesa source | `riza220201/mesa-mobile` only |
-| Mesa ref | `main` by default; optional branch, tag, or commit from the same repository |
-| Shared Rock/Stone vendor tree | `proprietary_vendor_xiaomi_rock` at `23f4da1af8e19261b14eda662e790684862df990` |
-| LineageOS platform headers | Fixed commits listed below |
-| VNDK 31 / 34 | Fixed Android Git commits listed below |
-| Android NDK | `28.2.13676358` by default |
-| Android SDK / NDK target | API 36 / API 31 |
-| Runner | `ubuntu-24.04` |
+| Mesa source | `riza220201/mesa-mobile` only; `main` by default |
+| Shared Rock/Stone vendor tree | Latest default-branch commit |
+| LineageOS platform headers | Latest default-branch commits |
+| VNDK 31 / 34 | Latest default-branch commits within the matching VNDK snapshots |
+| Android NDK | Latest stable package available from the Android SDK package index |
+| Host packages and Meson | Latest versions available from the Ubuntu runner and Python package index |
+| GitHub Actions | Latest major-version action tags |
+| Runner | `ubuntu-latest` |
 
-## Pinned build inputs
+## Rolling-upstream dependency policy
 
-The build workflow pins third-party Actions and all Android/vendor source snapshots to immutable commit IDs. The Mesa source remains the deliberate exception: `mesa_ref` is user-selectable within the Riza repository, and the resolved full Mesa commit is recorded in the package provenance.
+The build intentionally follows current upstream dependencies rather than freezing them to historical commits. Mesa always defaults to the latest `main` commit from Riza's repository. The shared vendor tree, VNDK snapshots, LineageOS headers, Android NDK, host packages, Meson, GitHub Actions, and hosted Ubuntu runner are also resolved to their latest available upstream versions when a workflow runs.
 
-| Dependency | Pinned commit |
-|---|---|
-| `actions/checkout` v4 | `11d5960a326750d5838078e36cf38b85af677262` |
-| `android-actions/setup-android` v3 | `9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407` |
-| `actions/upload-artifact` v4 | `ea165f8d65b6e75b540449e92b4886f43607fa02` |
-| `softprops/action-gh-release` v2 | `3bb12739c298aeb8a4eeaf626c5b8d85266b0e65` |
-| Rock/Stone vendor tree | `23f4da1af8e19261b14eda662e790684862df990` |
-| VNDK 31 | `1a059a5a203352d3e0c2fd3ccff5719cc37fc340` |
-| VNDK 34 | `c8a125b446f5bb1e6a1ef0816f429f95508d74db` |
-| LineageOS system/core | `eb2de7321317226bbc1951382b3171fa59bb4d1d` |
-| LineageOS hardware/libhardware | `0c3e9e0fe76d30d32282c7e8fcdbddc393dc297b` |
-| LineageOS hardware/interfaces | `82c9b52a80f1a7bd9cd6797d52d586334bfa6a0d` |
-| LineageOS frameworks/native | `ac70bee677d41be737bfffb380a2a5b6e290324f` |
+The workflow records resolved Git commit IDs and the selected NDK version in the build logs for traceability. These IDs are provenance records, not pins. The Android integration target remains platform API 36 / NDK API 31; using a newer NDK toolchain does not silently raise the target API level.
 
-These pins stabilize source and Action revisions. The Ubuntu runner image, apt repository package revisions, and Android SDK package metadata are still maintained by their upstream providers; this workflow is not yet a fully hermetic bit-for-bit build.
+Because upstream dependencies move independently, a newer revision may introduce source or ABI incompatibilities. The build and packaging checks must pass before a new package is published. A failed update must not advance the last-successfully-packaged Mesa source marker.
 
-The workflow accepts `mesa_ref` and `ndk_version`. `mesa_ref` selects only a ref inside `riza220201/mesa-mobile`; there is no alternate source-repository option. Run logs record the exact Mesa commit. Packaging reads the upstream version from `mesa/VERSION`; the package records both that version and the full commit. Panfrost and PanVK are both built from that same checkout, so their build identities use the same Mesa version/commit rather than fabricated driver-specific versions.
+The workflow accepts `mesa_ref` for manual testing, but automatic tracking always builds Riza's `main`. Packaging reads the Mesa version from `mesa/VERSION`; the package records both that version and the full source commit. Panfrost and PanVK are built from that same checkout.
 
 ## Pipeline
 
