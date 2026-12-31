@@ -30,11 +30,13 @@ jobs:
             python3-ply python3-yaml python3-jinja2 python3-packaging \
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
-          # Meson's LLVM dependency resolver prefers the newest versioned
-          # llvm-config executable. Select that exact executable here too,
-          # rather than the unversioned llvm-config symlink (which may be older).
-          LLVM_CONFIG_BIN="$(find /usr/bin -maxdepth 1 -type f -o -type l \
-            | grep -E '/llvm-config-[0-9]+          TRANSLATOR_REPOSITORY="https://github.com/KhronosGroup/SPIRV-LLVM-Translator.git"
+          # Match the versioned llvm-config executable selected by Meson.
+          LLVM_CONFIG_BIN="$(find /usr/bin -maxdepth 1 -name 'llvm-config-[0-9]*' -print | sort -V | tail -n 1)"
+          test -x "$LLVM_CONFIG_BIN" || { echo "No versioned llvm-config executable found." >&2; exit 1; }
+          LLVM_VERSION="$("$LLVM_CONFIG_BIN" --version)"
+          LLVM_SERIES="$(printf '%s' "$LLVM_VERSION" | cut -d. -f1-2)"
+          echo "Selected LLVM config: $LLVM_CONFIG_BIN ($LLVM_VERSION)"
+          TRANSLATOR_REPOSITORY="https://github.com/KhronosGroup/SPIRV-LLVM-Translator.git"
           TRANSLATOR_TAG="$(git ls-remote --tags --refs "$TRANSLATOR_REPOSITORY" \
             "refs/tags/v${LLVM_SERIES}.*" | awk -F/ '{print $NF}' | sort -V | tail -n 1)"
           test -n "$TRANSLATOR_TAG" || {
