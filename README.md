@@ -39,7 +39,7 @@ These are the project's current build targets and integration assumptions. Shari
 
 ## Mesa source and versioning
 
-The build obtains Mesa source directly from the upstream [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) repository. The personal fork [Anomali1304/mesa-mobile](https://github.com/Anomali1304/mesa-mobile) remains on GitHub but is not used by this build pipeline. The default workflow selection is the `main` branch, but a manual workflow run can select another branch, tag, or commit through the `mesa_ref` input.
+The build uses only the upstream [riza220201/mesa-mobile](https://github.com/riza220201/mesa-mobile) repository. The workflow does not offer the personal fork or any alternate source repository as a build option. A manual workflow run may select a branch, tag, or commit through `mesa_ref`, but that ref is always checked out from Riza's repository. The default ref is `main`.
 
 Each package records:
 - Mesa version read from the checked-out source tree's `VERSION` file.
@@ -91,7 +91,7 @@ A successful CI build means the configured build and packaging steps completed. 
 GitHub Actions is the reference build environment. The workflow broadly performs these steps:
 
 1. Checks out this repository's build scripts and configuration.
-2. Checks out the selected Mesa source ref and records its full commit.
+2. Checks out the selected ref from `riza220201/mesa-mobile` and records its full commit.
 3. Stages shared Rock/Stone vendor libraries, Android platform headers, and VNDK inputs.
 4. Builds Mesa host tools.
 5. Cross-compiles the Android ARM64 and ARM32 targets.
