@@ -28,10 +28,11 @@ The workflow accepts `mesa_ref` and `ndk_version`. `mesa_ref` selects only a ref
 7. Check Mapper 4.0 selection and selected ELF dependencies.
 8. Stage the Mesa libraries and normalize EGL/GLES RUNPATH to `$ORIGIN`.
 9. Add the approved `system.prop`, read the Mesa source version from `mesa/VERSION`, and generate `mesa-patch.json` with the package version, Mesa version, Mesa commit, and Panfrost/PanVK build identities. Generate `library-manifest.json` from the actual ELF files, then create `mesa-drivers-<Mesa-version>-android-rock-stone.zip`.
-10. Upload `mesa-drivers-<Mesa-version>-android-rock-stone.zip` as the `mesa-drivers-package` Actions artifact.
-11. Record the Mesa source commit used by the successful package build in `build-state/mesa-source-commit.txt`.
+10. Upload `mesa-drivers-<Mesa-version>-android-rock-stone.zip` as the `mesa-drivers-package` Actions artifact (90-day retention).
+11. Publish the same canonical ZIP as an asset on a versioned GitHub Release (`mesa-driver-vX.Y.Z`).
+12. Record the Mesa source commit used by the successful package build in `build-state/mesa-source-commit.txt`.
 
-No GitHub Release is created. The canonical package is retained as the `mesa-drivers-package` Actions artifact for 90 days. The patcher accepts the artifact ZIP wrapper directly; it can also accept the canonical ZIP if distributed separately.
+The Actions artifact is a temporary build download and is wrapped in an outer ZIP when downloaded. The GitHub Release asset is the persistent distribution package intended for Mesa Vendor Patcher's Online Repository. Both contain the same canonical driver ZIP.
 
 ## Automatic source tracking
 
