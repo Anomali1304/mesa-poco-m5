@@ -12,6 +12,14 @@ on:
           - disabled
           - enabled
         default: disabled
+      afbc_test_patch:
+        description: "Enable the experimental Panfrost AFBC-off diagnostic patch"
+        required: true
+        type: choice
+        options:
+          - disabled
+          - enabled
+        default: disabled
 
 concurrency:
   group: mesa-patch-package-${{ github.workflow }}-${{ github.ref }}
@@ -62,6 +70,7 @@ jobs:
       - name: Checkout latest Riza Mesa source
         env:
           FRAME_PACING_PATCH: ${{ inputs.frame_pacing_patch }}
+          AFBC_TEST_PATCH: ${{ inputs.afbc_test_patch }}
         run: |
           git clone --depth=1 --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
           git -C mesa checkout main
@@ -71,6 +80,12 @@ jobs:
             echo "Experimental kbase frame-pacing patch: ENABLED"
           else
             echo "Experimental kbase frame-pacing patch: DISABLED (upstream source unchanged)"
+          fi
+          if [[ "$AFBC_TEST_PATCH" == "enabled" ]]; then
+            git -C mesa apply "$GITHUB_WORKSPACE/patches/panfrost-disable-afbc-test-toggle.patch"
+            echo "Experimental AFBC-off diagnostic patch: ENABLED"
+          else
+            echo "Experimental AFBC-off diagnostic patch: DISABLED"
           fi
           echo "MESA_SOURCE=riza-upstream" >> "$GITHUB_ENV"
           echo "MESA_REF=main" >> "$GITHUB_ENV"
