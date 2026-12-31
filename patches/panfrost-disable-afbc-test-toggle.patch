@@ -6,7 +6,7 @@ diff --git a/src/gallium/drivers/panfrost/pan_screen.c b/src/gallium/drivers/pan
  #include <sys/prctl.h>
 +#include <sys/system_properties.h>
  #endif
-@@ -1190,6 +1191,15 @@
+@@ -1191,6 +1191,14 @@
     /* Debug must be set first for pandecode to work correctly */
     dev->debug =
        debug_get_flags_option("PAN_MESA_DEBUG", panfrost_debug_options, 0);
