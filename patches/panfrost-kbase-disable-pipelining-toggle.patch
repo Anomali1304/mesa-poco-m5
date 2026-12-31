@@ -9,7 +9,7 @@ diff --git a/src/gallium/drivers/panfrost/pan_jm.c b/src/gallium/drivers/panfros
 +#include <sys/system_properties.h>
 +#endif
  #endif
-@@ -257,4 +260,15 @@ jm_submit_batch_kbase(struct panfrost_batch *batch, bool has_draws,
+@@ -257,4 +260,17 @@ jm_submit_batch_kbase(struct panfrost_batch *batch, bool has_draws,
     struct kbase_kmod_jm_bo_ref *refs = NULL;
     unsigned nr_refs = 0;
 -   bool pipelined = dev->tiler_heap2 && n == 2 && batch->heap_slot >= 0;
