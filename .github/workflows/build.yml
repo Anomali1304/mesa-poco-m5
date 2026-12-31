@@ -4,14 +4,11 @@ name: Build Mesa Patch Package
 on:
   workflow_dispatch:
     inputs:
-      mesa_source:
-        description: Mesa source to build
+      mesa_ref:
+        description: Branch, tag, or commit from riza220201/mesa-mobile
         required: true
-        default: riza-upstream
-        type: choice
-        options:
-          - riza-upstream
-          - panfrost-frame-stability
+        default: main
+        type: string
       ndk_version:
         description: Android NDK package version
         required: true
@@ -62,29 +59,16 @@ jobs:
           NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
         run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
-      - name: Checkout selected Mesa source
+      - name: Checkout Riza Mesa source
         env:
-          MESA_SOURCE: ${{ inputs.mesa_source || 'riza-upstream' }}
+          MESA_REF: ${{ inputs.mesa_ref || 'main' }}
         run: |
-          case "$MESA_SOURCE" in
-            riza-upstream)
-              MESA_REPOSITORY="https://github.com/riza220201/mesa-mobile.git"
-              MESA_REF="main"
-              ;;
-            panfrost-frame-stability)
-              MESA_REPOSITORY="https://github.com/Anomali1304/mesa-mobile.git"
-              MESA_REF="panfrost-frame-stability"
-              ;;
-            *)
-              echo "Unsupported Mesa source: $MESA_SOURCE" >&2
-              exit 2
-              ;;
-          esac
-          echo "Building $MESA_SOURCE ($MESA_REPOSITORY @ $MESA_REF)"
+          MESA_REPOSITORY="https://github.com/riza220201/mesa-mobile.git"
+          echo "Building Riza Mesa source ($MESA_REPOSITORY @ $MESA_REF)"
           git clone --filter=blob:none "$MESA_REPOSITORY" mesa
           git -C mesa checkout "$MESA_REF"
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
-          echo "MESA_SOURCE=$MESA_SOURCE" >> "$GITHUB_ENV"
+          echo "MESA_SOURCE=riza220201/mesa-mobile" >> "$GITHUB_ENV"
           echo "MESA_REF=$MESA_REF" >> "$GITHUB_ENV"
 
       - name: Fetch shared Rock / Stone vendor libraries
@@ -285,7 +269,7 @@ jobs:
       - name: Create Mesa patch package
         env:
           PACKAGE_ARM64_ONLY: "false"
-          MESA_REF: ${{ inputs.mesa_source || 'riza-upstream' }}
+          MESA_REF: ${{ inputs.mesa_ref || 'main' }}
           PACKAGE_VERSION: ${{ steps.version.outputs.package_version }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
