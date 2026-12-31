@@ -70,7 +70,7 @@ The Android-focused reference [riza220201/mesa-mobile](https://github.com/riza22
 
 ## Distribution
 
-The canonical output is `mesa-drivers-<Mesa-version>-android-universal.zip`. It is uploaded as the `mesa-drivers-package` Actions artifact and may also be attached manually to a GitHub Release. The Actions download is an outer ZIP wrapper containing the canonical package; the standalone patcher can import either form.
+The canonical output is `mesa-drivers-<Mesa-version>-android-rock-stone.zip`. The workflow uploads it as the `mesa-drivers-package` Actions artifact (90-day retention) and publishes the same ZIP as an asset on a versioned GitHub Release (`mesa-driver-vX.Y.Z`). The Actions download is an outer ZIP wrapper containing the canonical package; the standalone patcher can import either form.
 
 ## Project boundaries
 
