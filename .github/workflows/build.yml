@@ -55,6 +55,8 @@ jobs:
           git clone --depth=1 --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
           git -C mesa checkout main
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
+          git -C mesa apply "$GITHUB_WORKSPACE/patches/panfrost-kbase-disable-pipelining-toggle.patch"
+          echo "Applied optional kbase pipelining runtime toggle"
           echo "MESA_SOURCE=riza-upstream" >> "$GITHUB_ENV"
           echo "MESA_REF=main" >> "$GITHUB_ENV"
 
