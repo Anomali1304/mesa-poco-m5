@@ -23,7 +23,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            bison flex meson ninja-build clang llvm lld libclang-dev \
+            bison flex cmake meson ninja-build clang llvm lld libclang-dev \
             spirv-tools spirv-headers \
             libdisplay-info-dev libudev-dev libdrm-dev libelf-dev \
             libexpat1-dev libwayland-dev python3-mako python3-numpy \
@@ -31,17 +31,34 @@ jobs:
             python3-setuptools python3-wheel pkg-config zlib1g-dev \
             libzstd-dev zip unzip patchelf
           LLVM_VERSION="$(llvm-config --version)"
-          LLVM_MAJOR="${LLVM_VERSION%%.*}"
-          LLVM_SPIRV_PACKAGE="libllvmspirvlib-${LLVM_MAJOR}-dev"
-          apt-cache show "$LLVM_SPIRV_PACKAGE" >/dev/null 2>&1 || {
-            echo "No LLVM/SPIR-V translator development package matches LLVM $LLVM_VERSION ($LLVM_SPIRV_PACKAGE)." >&2
+          LLVM_SERIES="$(printf '%s' "$LLVM_VERSION" | cut -d. -f1-2)"
+          TRANSLATOR_REPOSITORY="https://github.com/KhronosGroup/SPIRV-LLVM-Translator.git"
+          TRANSLATOR_TAG="$(git ls-remote --tags --refs "$TRANSLATOR_REPOSITORY" \
+            "refs/tags/v${LLVM_SERIES}.*" | awk -F/ '{print $NF}' | sort -V | tail -n 1)"
+          test -n "$TRANSLATOR_TAG" || {
+            echo "No SPIRV-LLVM-Translator release found for LLVM $LLVM_SERIES." >&2
             exit 1
           }
-          sudo apt-get install -y "$LLVM_SPIRV_PACKAGE"
+          echo "Building latest compatible SPIRV-LLVM-Translator: $TRANSLATOR_TAG (LLVM $LLVM_VERSION)"
+          git clone --depth=1 --branch "$TRANSLATOR_TAG" "$TRANSLATOR_REPOSITORY" spirv-llvm-translator
+          git -C spirv-llvm-translator rev-parse HEAD | tee spirv-llvm-translator-commit.txt
+          cmake -S spirv-llvm-translator -B spirv-llvm-translator/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/usr/local \
+            -DLLVM_DIR="$(llvm-config --cmakedir)" \
+            -DBASE_LLVM_VERSION="$LLVM_VERSION" \
+            -DLLVM_SPIRV_INCLUDE_TESTS=OFF
+          cmake --build spirv-llvm-translator/build --parallel "$(nproc)"
+          sudo cmake --install spirv-llvm-translator/build
+          sudo ldconfig
+          export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/x86_64-linux-gnu/pkgconfig:${PKG_CONFIG_PATH:-}"
+          TRANSLATOR_VERSION="$(pkg-config --modversion LLVMSPIRVLib)"
+          echo "Host LLVM version: $LLVM_VERSION"
+          echo "SPIRV-LLVM-Translator release: $TRANSLATOR_TAG"
+          echo "SPIRV-LLVM-Translator pkg-config version: $TRANSLATOR_VERSION"
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
           python3 -m pip install --user --break-system-packages --upgrade meson
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "Host LLVM version: $LLVM_VERSION"
-          echo "Host LLVM/SPIR-V package: $LLVM_SPIRV_PACKAGE"
           meson --version
 
       - name: Install Android SDK and NDK
