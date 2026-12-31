@@ -9,7 +9,7 @@ STAGE="$OUT/package-stage"
 if [[ "${PACKAGE_ARM64_ONLY:-false}" == true ]]; then
   ZIP="$ART/mesa-drivers-${MESA_VERSION}-android-arm64.zip"
 else
-  ZIP="$ART/mesa-drivers-${MESA_VERSION}-android-universal.zip"
+  ZIP="$ART/mesa-drivers-${MESA_VERSION}-android-rock-stone.zip"
 fi
 ARM32="$ART/armv7a-linux-androideabi"
 ARM64="$ART/aarch64-linux-android"
