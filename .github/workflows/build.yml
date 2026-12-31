@@ -3,20 +3,6 @@ name: Build Mesa Patch Package
 
 on:
   workflow_dispatch:
-    inputs:
-      mesa_source:
-        description: Mesa source to build
-        required: true
-        default: riza-upstream
-        type: choice
-        options:
-          - riza-upstream
-          - panfrost-frame-stability
-      ndk_version:
-        description: Android NDK package version
-        required: true
-        default: 28.2.13676358
-        type: string
 
 concurrency:
   group: mesa-patch-package-${{ github.workflow }}-${{ github.ref }}
@@ -52,40 +38,25 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install requested NDK
-        env:
-          NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
-        run: sdkmanager "ndk;${NDK_VERSION}"
-
-      - name: Export NDK path
-        env:
-          NDK_VERSION: ${{ inputs.ndk_version || '28.2.13676358' }}
-        run: echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-
-      - name: Checkout selected Mesa source
-        env:
-          MESA_SOURCE: ${{ inputs.mesa_source || 'riza-upstream' }}
+      - name: Install latest stable NDK
+        id: ndk
         run: |
-          case "$MESA_SOURCE" in
-            riza-upstream)
-              MESA_REPOSITORY="https://github.com/riza220201/mesa-mobile.git"
-              MESA_REF="main"
-              ;;
-            panfrost-frame-stability)
-              MESA_REPOSITORY="https://github.com/Anomali1304/mesa-mobile.git"
-              MESA_REF="panfrost-frame-stability"
-              ;;
-            *)
-              echo "Unsupported Mesa source: $MESA_SOURCE" >&2
-              exit 2
-              ;;
-          esac
-          echo "Building $MESA_SOURCE ($MESA_REPOSITORY @ $MESA_REF)"
-          git clone --filter=blob:none "$MESA_REPOSITORY" mesa
-          git -C mesa checkout "$MESA_REF"
+          set -euo pipefail
+          sdkmanager --list > sdk-packages.txt
+          NDK_VERSION="$(sed -n 's/^[[:space:]]*ndk;\([0-9.]*\)[[:space:]]*|.*/\1/p' sdk-packages.txt | sort -V | tail -n 1)"
+          test -n "$NDK_VERSION"
+          echo "Installing latest stable NDK: $NDK_VERSION"
+          sdkmanager "ndk;$NDK_VERSION"
+          echo "version=$NDK_VERSION" >> "$GITHUB_OUTPUT"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Checkout latest Riza Mesa source
+        run: |
+          git clone --depth=1 --filter=blob:none https://github.com/riza220201/mesa-mobile.git mesa
+          git -C mesa checkout main
           git -C mesa rev-parse HEAD | tee mesa-commit.txt
-          echo "MESA_SOURCE=$MESA_SOURCE" >> "$GITHUB_ENV"
-          echo "MESA_REF=$MESA_REF" >> "$GITHUB_ENV"
+          echo "MESA_SOURCE=riza-upstream" >> "$GITHUB_ENV"
+          echo "MESA_REF=main" >> "$GITHUB_ENV"
 
       - name: Fetch shared Rock / Stone vendor libraries
         run: |
@@ -285,7 +256,7 @@ jobs:
       - name: Create Mesa patch package
         env:
           PACKAGE_ARM64_ONLY: "false"
-          MESA_REF: ${{ inputs.mesa_source || 'riza-upstream' }}
+          MESA_REF: riza-upstream
           PACKAGE_VERSION: ${{ steps.version.outputs.package_version }}
         run: |
           export MESA_COMMIT="$(cat mesa-commit.txt)"
